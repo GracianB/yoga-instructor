@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+
+const base='http://127.0.0.1:4173/';
+const list=await fetch('http://127.0.0.1:9222/json/list').then(r=>r.json());
+const target=list.find(x=>x.type==='page');
+assert(target?.webSocketDebuggerUrl,'No se encontró una pestaña Edge CDP');
+const socket=new WebSocket(target.webSocketDebuggerUrl);
+await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=reject});
+let id=0;const pending=new Map();
+socket.onmessage=event=>{const message=JSON.parse(event.data);if(message.id&&pending.has(message.id)){pending.get(message.id)(message);pending.delete(message.id)}};
+const call=(method,params={})=>new Promise((resolve,reject)=>{const requestId=++id;pending.set(requestId,message=>message.error?reject(new Error(message.error.message)):resolve(message.result));socket.send(JSON.stringify({id:requestId,method,params}))});
+const evaluate=async(expression)=>{const result=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});return result.result?.value};
+await call('Page.enable'); await call('Runtime.enable'); await call('Page.navigate',{url:base}); await new Promise(r=>setTimeout(r,900));
+const initial=await evaluate(`({title:document.title,choices:document.querySelectorAll('[data-choice]').length,serviceWorker:!!navigator.serviceWorker})`);
+assert.equal(initial.title,'Yoga Instructor · Studio'); assert.equal(initial.choices,4); assert.equal(initial.serviceWorker,true);
+await evaluate(`document.querySelector('[data-choice="move"]').click()`); await new Promise(r=>setTimeout(r,100));
+assert.equal(await evaluate(`location.hash`),'#practica'); assert.equal(await evaluate(`document.querySelector('#practice-title').textContent`),'Llegar al cuerpo');
+await evaluate(`document.querySelector('#practice-action').click()`); await new Promise(r=>setTimeout(r,1200));
+assert.equal(await evaluate(`document.querySelector('#timer-status').textContent`),'EN PRÁCTICA');
+await evaluate(`document.querySelector('#practice-action').click()`); assert.equal(await evaluate(`document.querySelector('#timer-status').textContent`),'EN PAUSA');
+await evaluate(`document.querySelector('[data-view="inicio"]').click(); document.querySelector('[data-choice="teach"]').click()`); await new Promise(r=>setTimeout(r,100));
+assert.equal(await evaluate(`location.hash`),'#editor');
+await evaluate(`document.querySelector('.library-card').click()`); assert.equal(await evaluate(`document.querySelectorAll('.sequence-item').length`),1);
+await evaluate(`document.querySelector('#save-sequence').click()`); await new Promise(r=>setTimeout(r,250));
+const persisted=await evaluate(`new Promise(resolve=>{const r=indexedDB.open('yoga-studio');r.onsuccess=()=>{const q=r.result.transaction('sequences').objectStore('sequences').get('current');q.onsuccess=()=>resolve(q.result?.items?.length||0)}})`); assert.equal(persisted,1);
+const sw=await evaluate(`navigator.serviceWorker.ready.then(r=>r.active?.state)`); assert.equal(sw,'activated');
+console.log(JSON.stringify({pass:true,initial,hash:await evaluate('location.hash'),sequenceItems:persisted,serviceWorker:sw}));
+socket.close();

@@ -65,6 +65,10 @@
               <button class="primary-button" id="practice-action" type="button">Comenzar</button>
               <button class="secondary-button" id="next-pose" type="button">Siguiente postura →</button>
             </div>
+            <div class="sound-controls" aria-label="Controles de la experiencia">
+              <button class="small-button" id="sound-toggle" type="button" aria-pressed="false">Paisaje</button>
+              <button class="small-button" id="voice-toggle" type="button" aria-pressed="true">Avisos</button>
+            </div>
             <p class="safety-note" data-i18n="safetyNote">Orientación general, no consejo sanitario. Si algo incomoda, detente o elige una alternativa.</p>
           </div>
         </div>
@@ -74,8 +78,14 @@
         <div class="section-head editor-head"><div><p class="eyebrow" data-i18n="editorKicker">PARA INSTRUCTORES</p><h2 id="editor-title" data-i18n="editorTitle">Sequence Studio</h2><p class="lede compact" data-i18n="editorLead">Un lienzo claro para pensar la clase antes de impartirla.</p></div><button class="back-button" data-view="inicio" type="button">← <span data-i18n="back">Volver</span></button></div>
         <div class="editor-layout">
           <aside class="pose-library" aria-labelledby="library-title"><div class="panel-title"><h3 id="library-title" data-i18n="library">Biblioteca</h3><span id="library-count">05</span></div><p class="small-copy" data-i18n="dragHint">Arrastra una postura al lienzo o pulsa para añadirla.</p><div id="library-list"></div></aside>
-          <section class="sequence-canvas" aria-labelledby="sequence-title"><div class="canvas-toolbar"><div><span class="eyebrow" data-i18n="sequenceKicker">SECUENCIA</span><h3 id="sequence-title" contenteditable="true" spellcheck="false">Mi práctica</h3></div><div class="toolbar-actions"><button class="small-button" id="duplicate-sequence" type="button">＋ <span data-i18n="newSequence">Nueva</span></button><button class="small-button" id="save-sequence" type="button">↧ <span data-i18n="save">Guardar</span></button></div></div><div id="sequence-list" class="sequence-list" aria-live="polite"></div><div class="drop-hint" id="drop-hint" data-i18n="dropHint">Suelta aquí una postura para comenzar</div><div class="canvas-footer"><button class="text-button" id="export-data" type="button" data-i18n="export">Exportar datos</button><label class="text-button file-label"><span data-i18n="import">Importar</span><input id="import-data" type="file" accept="application/json"></label><span id="save-state" role="status"></span></div></section>
+          <section class="sequence-canvas" aria-labelledby="sequence-title"><div class="canvas-toolbar"><div><span class="eyebrow" data-i18n="sequenceKicker">SECUENCIA</span><h3 id="sequence-title" contenteditable="true" spellcheck="false">Mi práctica</h3><small class="total-label"><span data-i18n="total">Duración total</span>: <strong id="total-duration">00:00</strong></small></div><div class="toolbar-actions"><button class="small-button" id="duplicate-sequence" type="button">＋ <span data-i18n="newSequence">Nueva</span></button><button class="small-button" id="save-sequence" type="button">↧ <span data-i18n="save">Guardar</span></button></div></div><div id="sequence-list" class="sequence-list" aria-live="polite"></div><div class="drop-hint" id="drop-hint" data-i18n="dropHint">Suelta aquí una postura para comenzar</div><div class="canvas-footer"><button class="text-button" id="export-data" type="button" data-i18n="export">Exportar datos</button><label class="text-button file-label"><span data-i18n="import">Importar</span><input id="import-data" type="file" accept="application/json"></label><span id="save-state" role="status"></span></div></section>
         </div>
+      </section>
+
+      <section id="atlas" class="view" aria-labelledby="atlas-title" hidden>
+        <div class="section-head"><button class="back-button" data-view="inicio" type="button">← <span data-i18n="back">Volver</span></button><p class="eyebrow">ATLAS / 01</p><h2 id="atlas-title" data-i18n="atlasTitle">Atlas vivo</h2><p class="lede compact" data-i18n="atlasLead">Pocas posturas, descritas con cuidado. Tradición, observación y evidencia no son lo mismo.</p></div>
+        <div id="atlas-list" class="atlas-grid"></div>
+        <p class="safety-note" data-i18n="scientific">Orientación anatómica, no diagnóstico.</p>
       </section>
 
       <section id="final" class="view finish-view" aria-labelledby="finish-title" hidden><p class="eyebrow" data-i18n="finishKicker">UN PEQUEÑO CIERRE</p><h2 id="finish-title" data-i18n="finishTitle">La práctica termina.<br><em>La atención continúa.</em></h2><p class="lede" data-i18n="finishLead">Quédate con lo que has notado. No hace falta convertirlo en una conclusión.</p><button class="primary-button" data-view="inicio" type="button" data-i18n="again">Volver al estudio</button></section>

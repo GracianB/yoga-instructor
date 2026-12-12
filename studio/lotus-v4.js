@@ -257,7 +257,7 @@ function decorateItems() {
 
 function updatePlanning() {
   const items = qsa('.sequence-item');
-  const seconds = items.reduce((sum, item) => sum + Number(item.dataset.duration || item.querySelector('[data-duration]')?.value || 60), 0);
+  const seconds = items.reduce((sum, item) => sum + Number(item.querySelector('.duration')?.value || item.dataset.duration || item.querySelector('[data-duration]')?.value || 0), 0);
   const minutes = Math.max(0, Math.round(seconds / 60));
   if (qs('#v4-total')) qs('#v4-total').textContent = `${minutes} min`;
   const target = Number(qs('#v4-duration')?.value || 60);
@@ -360,9 +360,9 @@ function openImmersive() {
   overlay.setAttribute('aria-label', 'Modo instructor');
   overlay.innerHTML = `<div class="v4-live-card"><div class="v4-live-top"><span>LOTUS · MODO INSTRUCTOR</span><button type="button" class="ghost" data-close>Salir</button></div><div class="v4-live-phase">Preparación</div><h2 data-live-title></h2><div class="v4-live-timer" data-live-timer>00:60</div><p data-live-next></p><div class="v4-live-actions"><button type="button" class="primary" data-pause>Pausar</button><button type="button" class="ghost" data-prev>Anterior</button><button type="button" class="ghost" data-next>Siguiente</button><button type="button" class="ghost" data-fullscreen>Pantalla completa</button><button type="button" class="ghost" data-speak>Leer indicación</button></div></div>`;
   document.body.append(overlay);
-  let index = 0, remaining = Number(items[0].dataset.duration || 60), paused = false;
+  let index = 0, remaining = Number(items[0].querySelector('.duration')?.value || items[0].dataset.duration || 60), paused = false;
   const title = overlay.querySelector('[data-live-title]'), timer = overlay.querySelector('[data-live-timer]'), next = overlay.querySelector('[data-live-next]'), phase = overlay.querySelector('.v4-live-phase');
-  const render = () => { const item = items[index]; title.textContent = item.querySelector('h3, strong, .pose-name')?.textContent?.trim() || `Postura ${index + 1}`; phase.textContent = item.querySelector('.v4-phase')?.value || 'Secuencia'; remaining = Number(item.dataset.duration || 60); timer.textContent = `00:${String(remaining).padStart(2, '0')}`; next.textContent = index < items.length - 1 ? `Siguiente transición: ${items[index + 1].querySelector('h3, strong, .pose-name')?.textContent?.trim() || 'continuar'}` : 'Cierre de la práctica'; };
+  const render = () => { const item = items[index]; title.textContent = item.querySelector('h3, strong, .pose-name')?.textContent?.trim() || `Postura ${index + 1}`; phase.textContent = item.querySelector('.v4-phase')?.value || 'Secuencia'; remaining = Number(item.querySelector('.duration')?.value || item.dataset.duration || 60); timer.textContent = `00:${String(remaining).padStart(2, '0')}`; next.textContent = index < items.length - 1 ? `Siguiente transición: ${items[index + 1].querySelector('h3, strong, .pose-name')?.textContent?.trim() || 'continuar'}` : 'Cierre de la práctica'; };
   const close = () => { clearInterval(clock); overlay.remove(); if (document.fullscreenElement) document.exitFullscreen?.(); };
   const clock = setInterval(() => { if (!paused && remaining > 0) { remaining -= 1; timer.textContent = `00:${String(remaining).padStart(2, '0')}`; if (remaining === 0 && index < items.length - 1) { index += 1; render(); } } }, 1000);
   overlay.querySelector('[data-close]').onclick = close;

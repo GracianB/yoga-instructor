@@ -26,6 +26,13 @@ Implementation started on this branch. Current work adds:
 - Favourites and collections use two separate versioned-purpose local-storage keys. They do not write into either class IndexedDB store.
 - Browser coverage now includes builder edit/apply/reload and Atlas search/favourite/collection/reload/language switch. CI result pending for the newest branch head.
 
+### Precision fix — Builder duration and Lotus V4
+
+- Cross-browser integration exposed a real adapter defect: the Studio stores the canonical seconds in each `.duration` input, while the V4 planner and instructor-mode timer were reading `data-duration`/`[data-duration]` and silently falling back to 60 seconds per pose. A valid 1,500-second class therefore appeared as 3 minutes in V4 although the editor contained 25 minutes.
+- Updated V4 planning and instructor-mode reads to prefer the existing `.duration` field, preserving the existing IndexedDB record and Lotus V4 metadata schema.
+- Expanded the builder browser scenario to inspect all three applied durations and their 1,500-second sum, then save, reload, and confirm the same per-pose values and 25-minute totals in both V4 and the original editor.
+- The pre-fix browser run is retained as diagnostic evidence: CI run `48988743993`. Corrected cross-browser matrix is pending on the next commit.
+
 ### Verification so far
 
 - `node --test tests/sequence-analysis-v5.test.mjs tests/studio-v3-contract.test.mjs`: 9 passed.

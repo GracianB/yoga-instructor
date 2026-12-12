@@ -31,16 +31,26 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   await expect(page.locator('.sequence-item')).toHaveCount(3);
   await expect(page.locator('.sequence-item[data-pose-id="cat"]')).toHaveCount(0);
   await expect(page.locator('.sequence-item').first()).toHaveAttribute('data-pose-id', 'arrive');
+  const durationsAfterApply = await page.locator('.sequence-item .duration').evaluateAll(inputs => inputs.map(input => Number(input.value)));
+  expect(durationsAfterApply).toHaveLength(3);
+  expect(durationsAfterApply[0]).toBe(300);
+  expect(durationsAfterApply.reduce((sum, seconds) => sum + seconds, 0)).toBe(1500);
   await expect(page.locator('.sequence-item').first().locator('.duration')).toHaveValue('300');
   await expect(page.locator('.sequence-item').first().locator('.sequence-notes')).toHaveValue('Instructor preference to review: Pause before standing.');
   await expect(page.locator('#v4-total')).toHaveText('25 min');
+  await expect(page.locator('#total-duration')).toHaveText('25:00');
   await page.locator('#save-sequence').click();
   await expect(page.locator('#save-state')).toContainText('guardada');
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('.sequence-item')).toHaveCount(3);
+  const durationsAfterReload = await page.locator('.sequence-item .duration').evaluateAll(inputs => inputs.map(input => Number(input.value)));
+  expect(durationsAfterReload).toEqual(durationsAfterApply);
+  expect(durationsAfterReload.reduce((sum, seconds) => sum + seconds, 0)).toBe(1500);
   await expect(page.locator('.sequence-item').first().locator('.duration')).toHaveValue('300');
   await expect(page.locator('.sequence-item').first().locator('.sequence-notes')).toHaveValue('Instructor preference to review: Pause before standing.');
   await expect(page.locator('.sequence-item').first().locator('.v4-phase')).toHaveValue('Calentamiento');
+  await expect(page.locator('#v4-total')).toHaveText('25 min');
+  await expect(page.locator('#total-duration')).toHaveText('25:00');
   expect(errors).toEqual([]);
 });
 

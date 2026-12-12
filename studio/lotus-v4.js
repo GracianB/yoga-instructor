@@ -121,8 +121,11 @@ function init() {
   addPlanner();
   decorateItems();
   hookTeaching();
-  const observer = new MutationObserver(() => { decorateItems(); });
-  observer.observe(document.body, { childList: true, subtree: true });
+  const sequenceList = qs('#sequence-list');
+  if (sequenceList) {
+    const observer = new MutationObserver(() => { decorateItems(); });
+    observer.observe(sequenceList, { childList: true });
+  }
   window.addEventListener('beforeunload', persistMeta);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

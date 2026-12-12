@@ -1,10 +1,8 @@
 
-## Lotus V2
+## Lotus V3
 
-La segunda evolución mantiene la cápsula independiente y añade un catálogo local pequeño pero descriptivo. Cada postura conserva nombre sánscrito, familia, instrucciones, variante, precaución, material y una ilustración vectorial diferenciada por familia. Las rutas de práctica ahora son distintas: descanso, movilidad, equilibrio, fuerza, atención y respiración cómoda.
+Lotus V3 añade un segundo almacén IndexedDB (`yoga-studio-v3`) para clases independientes. Una clase puede crearse, guardarse, duplicarse, eliminarse, recuperarse al volver a abrir la aplicación y exportarse como guion HTML imprimible. El modo de impartición presenta la secuencia paso a paso sin depender de red.
 
-Sequence Studio incorpora duración total, lateralidad, notas del instructor, reordenación por arrastre y controles de subir/bajar utilizables con teclado o pantalla táctil. La importación acepta únicamente JSON con formato `yoga-instructor-studio`, versión 2, tamaño limitado y posturas presentes en el catálogo local; nunca adopta objetos de postura externos como contenido confiable. Las transacciones IndexedDB confirman el guardado mediante `oncomplete` y tienen fallback local explícito.
+La narración usa `speechSynthesis` cuando el navegador la ofrece y se detiene al cambiar de práctica o salir de ella. Los paisajes locales usan Web Audio API con escenas de silencio, lluvia, océano, bosque y ambiente contemplativo, volumen independiente y una única conexión de ganancia. Las experiencias educativas interactivas cubren propiocepción, atención y percepción corporal; se presentan como exploraciones, no como diagnóstico ni explicación universal.
 
-El audio es opcional y local mediante Web Audio API. El paisaje sonoro puede activarse y silenciarse sin afectar la práctica, y no se atribuyen propiedades terapéuticas al sonido. El botón de instalación PWA usa `beforeinstallprompt` cuando el navegador lo ofrece. El service worker cambió a `yoga-studio-v2-lotus` para invalidar la caché anterior.
-
-El smoke test usa por defecto `http://127.0.0.1:4174/`, exige exactamente una pestaña CDP con esa URL y evita seleccionar arbitrariamente la primera pestaña del navegador. La sintaxis de `studio/app.js`, `studio/sw.js` y `tools/studio-smoke.mjs` pasa con Node `v24.24.0`. La prueba visual automatizada de Edge quedó limitada por procesos/puertos existentes del entorno; OHANA no fue detenido ni modificado.
+La regresión `tests/studio-v3-contract.test.mjs` pasa con Node `v24.24.0`. La prueba automatizada de navegador sigue documentada por separado y no se declara pasada cuando Edge/CDP no permite ejecutarla de forma aislada en el entorno.

@@ -1,8 +1,9 @@
 
-## Lotus V3
 
-Lotus V3 añade un segundo almacén IndexedDB (`yoga-studio-v3`) para clases independientes. Una clase puede crearse, guardarse, duplicarse, eliminarse, recuperarse al volver a abrir la aplicación y exportarse como guion HTML imprimible. El modo de impartición presenta la secuencia paso a paso sin depender de red.
+## Lotus V4 · The Living Studio
 
-La narración usa `speechSynthesis` cuando el navegador la ofrece y se detiene al cambiar de práctica o salir de ella. Los paisajes locales usan Web Audio API con escenas de silencio, lluvia, océano, bosque y ambiente contemplativo, volumen independiente y una única conexión de ganancia. Las experiencias educativas interactivas cubren propiocepción, atención y percepción corporal; se presentan como exploraciones, no como diagnóstico ni explicación universal.
+Lotus V4 convierte Sequence Studio en un planificador docente: nivel, duración objetivo, intensidad y objetivo; seis bases editables (Hatha, Vinyasa Flow, Yin, Movilidad, Equilibrio y Respiración); y fases de calentamiento, secuencia principal, equilibrio, relajación y cierre asignables a cada postura. El total se calcula desde las duraciones existentes y la planificación auxiliar se conserva localmente mediante `localStorage`, sin servicios externos.
 
-La regresión `tests/studio-v3-contract.test.mjs` pasa con Node `v24.24.0`. La prueba automatizada de navegador sigue documentada por separado y no se declara pasada cuando Edge/CDP no permite ejecutarla de forma aislada en el entorno.
+El modo instructor V4 ofrece una interfaz inmersiva orientada a tableta con temporizador por postura, transición siguiente, pausa/reanudación, navegación anterior/siguiente, pantalla completa y lectura mediante `speechSynthesis` cuando está disponible. Respeta `prefers-reduced-motion` y mantiene salida inmediata. El service worker usa `yoga-studio-v4-lotus` e incluye `lotus-v4.js`.
+
+La comprobación estática contractual de V4 y `git diff --check` pasan. La regresión Node V3 no pudo repetirse en esta sesión porque el runtime documentado devolvió `Acceso denegado`. La aceptación completa en navegador tampoco se declara pasada: `HttpListener` está bloqueado por la política local y el servidor alternativo no quedó accesible en localhost, por lo que Edge headless terminó en timeout. No se ha presentado una captura como evidencia real ni se ha confundido esta limitación con una verificación funcional.

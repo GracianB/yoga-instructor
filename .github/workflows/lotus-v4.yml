@@ -1,0 +1,50 @@
+name: Lotus V4 browser validation
+
+on:
+  push:
+    branches:
+      - recovery/vertical-studio
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lotus-v4-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lotus-v4-browser:
+    name: Lotus V4 / Chromium / ${{ matrix.viewport }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, tablet, mobile]
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+      - name: Setup Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Lotus V4 functional test
+        run: npx playwright test --config=playwright.lotus-v4.config.js --project=${{ matrix.viewport }}
+      - name: Upload Lotus V4 captures and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lotus-v4-${{ matrix.viewport }}
+          path: |
+            artifacts/lotus-v4/
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14

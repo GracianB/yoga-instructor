@@ -31,7 +31,9 @@ Implementation started on this branch. Current work adds:
 - Cross-browser integration exposed a real adapter defect: the Studio stores the canonical seconds in each `.duration` input, while the V4 planner and instructor-mode timer were reading `data-duration`/`[data-duration]` and silently falling back to 60 seconds per pose. A valid 1,500-second class therefore appeared as 3 minutes in V4 although the editor contained 25 minutes.
 - Updated V4 planning and instructor-mode reads to prefer the existing `.duration` field, preserving the existing IndexedDB record and Lotus V4 metadata schema.
 - Expanded the builder browser scenario to inspect all three applied durations and their 1,500-second sum, then save, reload, and confirm the same per-pose values and 25-minute totals in both V4 and the original editor.
-- The pre-fix browser run is retained as diagnostic evidence: CI run `48988743993`. Corrected cross-browser matrix is pending on the next commit.
+- The first correction exposed a separate persistence race: the Builder applied valid in-memory values, but invoked the editor's asynchronous save by synthetic click and relied on an 80 ms delay; the test's repeated “Saved” message could also predate its save click. Browser runs observed `[300, 600, 600]` before reload but `[30, 30, 600]` after reload.
+- Added a small editor save adapter that returns the existing IndexedDB transaction promise. Builder application now awaits commit rather than a fixed delay. Browser coverage reads the unchanged `yoga-studio` / `sequences` record before reload and verifies the exact values, sum, and visible totals after recovery.
+- Diagnostic runs: `48988743993` (V4 display read mismatch) and `48990647173` (duration recovery mismatch). The corrected cross-browser matrix is pending on the next commit.
 
 ### Verification so far
 

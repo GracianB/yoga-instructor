@@ -205,9 +205,11 @@ async function applyProposal() {
     const phase = row?.querySelector('.v4-phase');
     if (phase) { phase.value = item.phase; phase.dispatchEvent(new Event('change', { bubbles: true })); }
   }
-  qs('#save-sequence')?.click();
-  await new Promise(resolve => setTimeout(resolve, 80));
-  const status = qs('#v4-status'); if (status) status.textContent = 'Propuesta aplicada. Revisa duración, fases y opciones antes de impartir.';
+  const saved = await window.YOGA_SAVE_SEQUENCE?.();
+  const status = qs('#v4-status');
+  if (status) status.textContent = saved
+    ? 'Propuesta aplicada y guardada. Revisa duración, fases y opciones antes de impartir.'
+    : 'Propuesta aplicada, pero el guardado local necesita revisión. Guarda la secuencia antes de salir.';
 }
 
 function persistMeta() {

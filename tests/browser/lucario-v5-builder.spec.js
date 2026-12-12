@@ -39,6 +39,8 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   await expect(page.locator('.sequence-item').first().locator('.sequence-notes')).toHaveValue('Instructor preference to review: Pause before standing.');
   await expect(page.locator('#v4-total')).toHaveText('25 min');
   await expect(page.locator('#total-duration')).toHaveText('25:00');
+  await expect(page.locator('#class-picker')).toBeVisible();
+  const activeClassId = await page.locator('#class-picker').inputValue();
   await page.locator('#save-sequence').click();
   await expect(page.locator('#save-state')).toContainText(/guardad[oa] localmente/i);
   const readStoredDurations = () => page.evaluate(async () => {
@@ -54,6 +56,19 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
     });
   });
   await expect.poll(readStoredDurations).toEqual(durationsAfterApply);
+  const readStoredClassDurations = () => page.evaluate(async id => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('yoga-studio-v3', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    return new Promise((resolve, reject) => {
+      const request = db.transaction('classes').objectStore('classes').get(id);
+      request.onsuccess = () => resolve(request.result?.items?.map(item => Number(item.duration)) || []);
+      request.onerror = () => reject(request.error);
+    });
+  }, activeClassId);
+  await expect.poll(readStoredClassDurations).toEqual(durationsAfterApply);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await expect(page.locator('.sequence-item')).toHaveCount(3);
   const durationsAfterReload = await page.locator('.sequence-item .duration').evaluateAll(inputs => inputs.map(input => Number(input.value)));
@@ -64,6 +79,8 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   await expect(page.locator('.sequence-item').first().locator('.v4-phase')).toHaveValue('Calentamiento');
   await expect(page.locator('#v4-total')).toHaveText('25 min');
   await expect(page.locator('#total-duration')).toHaveText('25:00');
+  await expect.poll(readStoredDurations).toEqual(durationsAfterApply);
+  await expect.poll(readStoredClassDurations).toEqual(durationsAfterApply);
   await page.screenshot({ path: testInfo.outputPath('builder-persisted-25min.png'), fullPage: true });
   expect(errors).toEqual([]);
 });

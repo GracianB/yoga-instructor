@@ -195,6 +195,11 @@ async function applyProposal() {
     if (status) status.textContent = 'No se pudo confirmar el guardado local. Revisa los datos e inténtalo otra vez.';
     return;
   }
+  const classSaved = await window.YOGA_SYNC_CLASS_SEQUENCE?.();
+  if (classSaved === false) {
+    if (status) status.textContent = 'La propuesta está en el editor, pero no se pudo actualizar la clase guardada. Guarda la secuencia e inténtalo otra vez.';
+    return;
+  }
   await new Promise(resolve => setTimeout(resolve, 0));
   pendingProposal.items.forEach((item, index) => {
     const phase = qsa('.sequence-item')[index]?.querySelector('.v4-phase');

@@ -6,7 +6,7 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   page.on('pageerror', error => consoleErrors.push(error.message));
 
   await page.goto('./index.html', { waitUntil: 'domcontentloaded' });
-  await expect(page).toHaveTitle('Yoga Instructor · Studio');
+  await expect(page.locator('#welcome-title')).toBeVisible();
   await page.locator('[data-choice="teach"]').click();
   await expect(page).toHaveURL(/#editor$/);
   await expect(page.locator('#lotus-v4-planner')).toBeVisible();

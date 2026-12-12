@@ -53,7 +53,7 @@ These are proposed boundaries, not claims that the modules already exist. Build 
 | --- | --- | --- |
 | A — Inventory and protection | This document; independent branch at the accepted Lotus V4 commit; legacy stores and entry points mapped | Baseline SHA, clean tracked tree before edits, current full quality and browser reports linked in the phase log |
 | B — Studio and sequence analysis | **In progress.** First vertical slice: a pure explainable sequence analysis panel is integrated into the existing Lotus V4 planner; phase tags persist in namespaced V4 metadata. | Pure domain tests pass locally. Full save/edit/reorder/reload and cross-browser checks are pending the branch CI run. |
-| C — Builder and Atlas | Constraint-driven editable class proposal; verified pose metadata and local filters/favorites | Deterministic builder matrix; import/schema compatibility; no external AI/API |
+| C — Builder and Atlas | **In progress.** Local constraint-driven editable proposals and Atlas search, family filtering, favourites and saved local collections use the current catalog and stable pose IDs. | Deterministic builder matrix; real browser create/apply/reload and Atlas search/favourites/collection paths; no external AI/API |
 | D — Live and breathing | Readable live controls and resumable snapshot; breathing room reuses current breathing engine | Keyboard/touch, interruption/reload, reduced-motion and silent-mode browser paths |
 | E — Academy and command center | Locally grounded progress and instructor activity view; learning progress stays local | Metrics derived from stored records only; completion persistence and empty-state checks |
 | F — i18n, accessibility and offline | ES/EN/IT across committed V5 surfaces; offline/backup/recovery behavior verified | Locale-switch state preservation; axe/manual checks; offline install/reload/export/import and SW update checks |
@@ -66,6 +66,8 @@ These are proposed boundaries, not claims that the modules already exist. Build 
 - **A-003 — Build shared logic as pure modules.** Analysis and class proposals should be deterministic and explainable, while UI adapters preserve the existing app surfaces.
 - **A-004 — Deliver in vertical checkpoints.** The V5 request is much larger than one safe change. Each phase should be independently testable and committed; no phase may be reported complete based only on documentation.
 - **A-005 — Medical boundary.** Intensity, balance and transition results are planning heuristics with disclosed inputs; they do not assess injury risk, diagnose, or guarantee suitability.
+- **C-001 — Builder proposals remain explicit drafts.** The deterministic local builder uses the existing pose catalog; changing any builder input invalidates the prior draft. Applying it is a separate human action, and instructor preferences are copied into a reviewable note rather than applied as logic.
+- **C-002 — Atlas personalization is additive local metadata.** Favourites and collections use `lucario-v5-asana-favorites` and `lucario-v5-asana-collections`; no class database schema or existing sequence record changes.
 
 ## Rollback
 

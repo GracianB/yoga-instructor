@@ -87,6 +87,14 @@
 
       <section id="atlas" class="view" aria-labelledby="atlas-title" hidden>
         <div class="section-head"><button class="back-button" data-view="inicio" type="button">← <span data-i18n="back">Volver</span></button><p class="eyebrow">ATLAS / 01</p><h2 id="atlas-title" data-i18n="atlasTitle">Atlas vivo</h2><p class="lede compact" data-i18n="atlasLead">Pocas posturas, descritas con cuidado. Tradición, observación y evidencia no son lo mismo.</p></div>
+        <div class="v5-atlas-tools" aria-label="Búsqueda y filtros del Atlas">
+          <label><span>Buscar posturas</span><input id="v5-atlas-search" type="search" placeholder="Nombre, familia o indicación"></label>
+          <label><span>Familia</span><select id="v5-atlas-family"><option value="all">Todas</option></select></label>
+          <label><span>Colección guardada</span><select id="v5-atlas-collection"><option value="all">Todas las posturas</option><option value="favorites">Favoritas</option></select></label>
+          <button type="button" class="small-button" data-v5-collection-save>Guardar selección como colección</button>
+          <label class="v5-collection-name"><span>Nombre de colección</span><input id="v5-collection-name" maxlength="48" placeholder="Mi colección"></label>
+          <div class="v5-atlas-selection" role="group" aria-label="Seleccionar posturas para una colección" data-v5-atlas-selection></div>
+        </div>
         <div id="atlas-list" class="atlas-grid"></div>
         <p class="safety-note" data-i18n="scientific">Orientación anatómica, no diagnóstico.</p>
       </section>
@@ -103,6 +111,7 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
+  <script type="module" src="v5/atlas-ui.mjs"></script>
   <script type="module" src="lotus-v3.js"></script>
   <script type="module" src="lotus-v4.js"></script>
 </body>

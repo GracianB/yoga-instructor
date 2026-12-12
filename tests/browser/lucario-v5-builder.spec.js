@@ -41,3 +41,31 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   await expect(page.locator('.sequence-item').first().locator('.v4-phase')).toHaveValue('Calentamiento');
   expect(errors).toEqual([]);
 });
+
+test('Asana Atlas supports search, favourites and saved local collections across reload and language switch', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const response = await page.goto('/studio/index.html?view=atlas', { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
+  await expect(page.locator('.atlas-card')).toHaveCount(6);
+  await page.locator('#v5-atlas-search').fill('guerrero');
+  await expect(page.locator('.atlas-card')).toHaveCount(1);
+  await expect(page.locator('.atlas-card').first()).toHaveAttribute('data-pose-id', 'warrior');
+  await page.locator('.v5-favorite').click();
+  await page.locator('#v5-atlas-search').clear();
+  await page.locator('#v5-atlas-collection').selectOption('favorites');
+  await expect(page.locator('.atlas-card')).toHaveCount(1);
+  await page.locator('#v5-atlas-collection').selectOption('all');
+  await page.locator('[name="v5-atlas-select"][value="cat"]').check();
+  await page.locator('[name="v5-atlas-select"][value="rest"]').check();
+  await page.locator('#v5-collection-name').fill('Evening reset');
+  await page.locator('[data-v5-collection-save]').click();
+  await expect(page.locator('.atlas-card')).toHaveCount(2);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('#v5-atlas-collection').selectOption('collection:Evening reset');
+  await expect(page.locator('.atlas-card')).toHaveCount(2);
+  await page.locator('#language-toggle').click();
+  await expect(page.locator('.atlas-card')).toContainText('Cat and cow');
+  await expect(page.locator('.atlas-card')).toHaveCount(2);
+  expect(errors).toEqual([]);
+});

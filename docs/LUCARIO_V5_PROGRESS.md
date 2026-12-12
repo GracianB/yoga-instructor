@@ -18,9 +18,18 @@ Implementation started on this branch. Current work adds:
 - The new stylesheet and module are included in the Studio service-worker cache for offline access.
 - Node tests for empty input, phase/side/family calculations, recommendation evidence/trade-offs and bounded normalization.
 
+## Checkpoint C — Smart Class Builder and Asana Atlas (in progress)
+
+- The builder now creates deterministic local proposals from duration, level context, style, goal, intensity, available props, instructor preference and excluded pose IDs.
+- Proposals are editable before a deliberate apply action. Any changed builder input invalidates the proposal until a new one is generated. Applying writes through existing Lotus editor interactions and stores preference text as an instructor note.
+- The Atlas now supports text search, family filter, local favourites and named local collections. It uses existing pose IDs and descriptions; no new traditional names or therapeutic claims were added.
+- Favourites and collections use two separate versioned-purpose local-storage keys. They do not write into either class IndexedDB store.
+- Browser coverage now includes builder edit/apply/reload and Atlas search/favourite/collection/reload/language switch. CI result pending for the newest branch head.
+
 ### Verification so far
 
 - `node --test tests/sequence-analysis-v5.test.mjs tests/studio-v3-contract.test.mjs`: 9 passed.
+- `node --test tests/sequence-analysis-v5.test.mjs tests/class-builder-v5.test.mjs tests/studio-v3-contract.test.mjs`: 13 passed.
 - `node --check` passed for the touched JavaScript modules; `git diff --check` passed.
 - `node tools/syntax.mjs`: passed.
 - `node tools/yoga-audit.mjs`: passed.

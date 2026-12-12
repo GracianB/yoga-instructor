@@ -31,6 +31,12 @@ test('V3 exposes instructor delivery and learning experiences', () => {
   assert.match(v3, /function learning/);
 });
 
+test('V3 restores a sequence without clicking V4 move controls', () => {
+  assert.match(v3, /function clearSequence\(\)\{while\(qa\('\.sequence-item'\)\.length\)/);
+  assert.match(v3, /controls\[controls\.length-1\]\?\.click\(\)/);
+  assert.doesNotMatch(v3, /qa\('\.sequence-item \.remove-item'\)\.forEach/);
+});
+
 test('existing safety contracts remain present', () => {
   assert.match(app, /function stopTimer/);
   assert.match(app, /normalizeItem/);

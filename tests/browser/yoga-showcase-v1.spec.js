@@ -1,5 +1,12 @@
 const {test,expect}=require("@playwright/test");
 
+// Keep this portfolio test focused on the enquiry flow, not the one-time intro.
+test.beforeEach(async({page})=>{
+ await page.addInitScript(()=>{
+  try { sessionStorage.setItem("gb-yoga-intro-seen","1"); } catch (_) {}
+ });
+});
+
 test("Yoga public portfolio offers four teaching formats and a working client-side enquiry",async({page})=>{
  await page.setViewportSize({width:1280,height:820});
  await page.goto("/index.html",{waitUntil:"domcontentloaded"});

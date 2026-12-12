@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-test('Smart Class Builder creates an editable local proposal and applies it to Lotus', async ({ page }) => {
+test('Smart Class Builder creates an editable local proposal and applies it to Lotus', async ({ page }, testInfo) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -64,6 +64,7 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   await expect(page.locator('.sequence-item').first().locator('.v4-phase')).toHaveValue('Calentamiento');
   await expect(page.locator('#v4-total')).toHaveText('25 min');
   await expect(page.locator('#total-duration')).toHaveText('25:00');
+  await page.screenshot({ path: testInfo.outputPath('builder-persisted-25min.png'), fullPage: true });
   expect(errors).toEqual([]);
 });
 

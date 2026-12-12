@@ -5,7 +5,7 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
   page.on('pageerror', error => consoleErrors.push(error.message));
 
-  await page.goto('./index.html', { waitUntil: 'networkidle' });
+  await page.goto('./index.html', { waitUntil: 'domcontentloaded' });
   await expect(page).toHaveTitle('Yoga Instructor · Studio');
   await page.locator('[data-choice="teach"]').click();
   await expect(page).toHaveURL(/#editor$/);

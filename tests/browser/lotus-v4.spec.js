@@ -8,10 +8,7 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   const response = await page.goto('/studio/index.html?view=editor', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
   await expect(page.locator('#lotus-v4-planner')).toBeAttached();
-  await page.locator('#editor').evaluate(editor => {
-    editor.hidden = false;
-    editor.classList.add('active');
-  });
+  await expect(page.locator('#editor')).toBeVisible();
   await expect(page.locator('#lotus-v4-planner')).toBeVisible();
   await expect(page.locator('#v4-duration')).toHaveValue('60');
 
@@ -20,6 +17,9 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   await cards.nth(0).click();
   await cards.nth(1).click();
   await expect(page.locator('.sequence-item')).toHaveCount(2);
+  const firstPose = await page.locator('.sequence-item').first().locator('strong').innerText();
+  await page.locator('.sequence-item').first().getByRole('button', { name: 'Bajar' }).click();
+  await expect(page.locator('.sequence-item').nth(1).locator('strong')).toHaveText(firstPose);
   await page.locator('.sequence-item').first().locator('.v4-phase').selectOption({ label: 'Calentamiento' });
   await page.locator('.sequence-item').nth(1).locator('.v4-phase').selectOption({ label: 'Relajación' });
   await page.locator('.duration').first().fill('60');
@@ -29,6 +29,14 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   await page.locator('#save-sequence').click();
   await expect(page.locator('#save-state')).toContainText('guardada', { timeout: 5000 });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lotus-v4-planner-meta') || '{}'))).toBeTruthy();
+  await page.locator('#v4-duration').selectOption('45');
+  await page.locator('#v4-intensity').selectOption({ label: 'Dinámica' });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#editor')).toBeVisible();
+  await expect(page.locator('.sequence-item')).toHaveCount(2);
+  await expect(page.locator('.sequence-item').nth(1).locator('strong')).toHaveText(firstPose);
+  await expect(page.locator('#v4-duration')).toHaveValue('45');
+  await expect(page.locator('#v4-intensity')).toHaveValue('Dinámica');
 
   await page.locator('#teach-sequence').click();
   await expect(page.locator('.v4-immersive')).toBeVisible();

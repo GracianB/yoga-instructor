@@ -1,9 +1,15 @@
+# Lotus V4 · The Living Studio
 
+Lotus V4 is an additive layer in the recovered Studio editor. The original editor remains the source of sequence items, ordering, and sequence persistence; V4 adds planning metadata and instructor presentation without changing the existing sequence schema.
 
-## Lotus V4 · The Living Studio
+## Compatibility and persistence
 
-Lotus V4 convierte Sequence Studio en un planificador docente: nivel, duración objetivo, intensidad y objetivo; seis bases editables (Hatha, Vinyasa Flow, Yin, Movilidad, Equilibrio y Respiración); y fases de calentamiento, secuencia principal, equilibrio, relajación y cierre asignables a cada postura. El total se calcula desde las duraciones existentes y la planificación auxiliar se conserva localmente mediante `localStorage`, sin servicios externos.
+- The editor continues to store its active sequence in the existing `yoga-studio` IndexedDB database.
+- Lotus V3 retains its separate `yoga-studio-v3` class database and lifecycle.
+- Lotus V4 stores only planning preferences in the namespaced `lotus-v4-planner-meta` local-storage key.
+- Reordering remains owned by the original editor's move controls and drag-and-drop behavior. The V4 browser test exercises the move control and checks order after reload.
+- The planner mounts when the editor opens normally at `studio/index.html?view=editor`; tests do not force the hidden editor visible.
 
-El modo instructor V4 ofrece una interfaz inmersiva orientada a tableta con temporizador por postura, transición siguiente, pausa/reanudación, navegación anterior/siguiente, pantalla completa y lectura mediante `speechSynthesis` cuando está disponible. Respeta `prefers-reduced-motion` y mantiene salida inmediata. El service worker usa `yoga-studio-v4-lotus` e incluye `lotus-v4.js`.
+## Verification
 
-La comprobación estática contractual de V4 y `git diff --check` pasan. La regresión Node V3 no pudo repetirse en esta sesión porque el runtime documentado devolvió `Acceso denegado`. La aceptación completa en navegador tampoco se declara pasada: `HttpListener` está bloqueado por la política local y el servidor alternativo no quedó accesible en localhost, por lo que Edge headless terminó en timeout. No se ha presentado una captura como evidencia real ni se ha confundido esta limitación con una verificación funcional.
+Run the repository checks through `npm ci`, `npm run quality`, `npm run build`, and `npm run test:browser`. Lotus V4 also has its focused Chromium matrix at desktop, tablet, and mobile viewports. CI uploads the three viewport captures and Playwright reports as workflow artifacts.

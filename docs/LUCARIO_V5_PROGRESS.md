@@ -33,7 +33,8 @@ Implementation started on this branch. Current work adds:
 - Expanded the builder browser scenario to inspect all three applied durations and their 1,500-second sum, then save, reload, and confirm the same per-pose values and 25-minute totals in both V4 and the original editor.
 - The first correction exposed a separate persistence race: the Builder applied valid in-memory values, but invoked the editor's asynchronous save by synthetic click and relied on an 80 ms delay; the test's repeated “Saved” message could also predate its save click. Browser runs observed `[300, 600, 600]` before reload but `[30, 30, 600]` after reload.
 - Added a small editor save adapter that returns the existing IndexedDB transaction promise. Builder application now awaits commit rather than a fixed delay. Browser coverage reads the unchanged `yoga-studio` / `sequences` record before reload and verifies the exact values, sum, and visible totals after recovery.
-- Diagnostic runs: `48988743993` (V4 display read mismatch) and `48990647173` (duration recovery mismatch). The corrected cross-browser matrix is pending on the next commit.
+- After awaiting the IndexedDB commit, WebKit's failure snapshot showed `[300, 600, 600]`, `25:00`, and `25 min` after reload. The only remaining failure was a test expecting `Guardado localmente` while the editor's existing button reports `Clase guardada localmente`; the assertion now accepts both labels. The database read assertion is the persistence gate.
+- Diagnostic runs: `48988743993` (V4 display read mismatch), `48990647173` (duration recovery mismatch), and `49010449339` (incorrect save-label assertion). Cross-browser rerun is pending.
 
 ### Verification so far
 

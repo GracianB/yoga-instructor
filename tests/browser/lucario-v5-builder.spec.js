@@ -40,7 +40,7 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   await expect(page.locator('#v4-total')).toHaveText('25 min');
   await expect(page.locator('#total-duration')).toHaveText('25:00');
   await page.locator('#save-sequence').click();
-  await expect(page.locator('#save-state')).toContainText('Guardado localmente');
+  await expect(page.locator('#save-state')).toContainText(/guardad[oa] localmente/i);
   const readStoredDurations = () => page.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('yoga-studio', 2);

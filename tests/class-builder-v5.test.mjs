@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildClassProposal } from '../studio/v5/domain/class-builder.mjs';
 
 const poses = ['arrive', 'cat', 'fold', 'warrior', 'tree', 'rest'].map(id => ({
   id, es: id, en: id, variant: { en: `Base option for ${id}` }
 }));
+
+import { buildClassProposal } from '../studio/v5/domain/class-builder.mjs';
 
 test('builder creates deterministic exact-duration proposals from local templates', () => {
   const options = { poses, durationMinutes: 45, style: 'hatha', goal: 'calm', level: 'Inicial', intensity: 'Moderada' };

@@ -4,12 +4,14 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
-  const response = await page.goto('/studio/index.html?view=editor', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto('/studio/index.html#editor', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
   await expect(page.locator('#v5-style')).toBeVisible();
   await page.locator('#v5-style').selectOption('mobility');
   await page.locator('#v4-duration').selectOption('30');
   await page.locator('#v4-goal').selectOption({ label: 'Movilidad' });
+  await page.locator('.v5-exclusions summary').click();
+  await expect(page.locator('[name="v5-exclude-pose"][value="cat"]')).toBeVisible();
   await page.locator('[name="v5-exclude-pose"][value="cat"]').check();
   await page.locator('#v5-preferences').fill('Pause before standing.');
   await page.locator('[data-v5-build]').click();
@@ -45,7 +47,7 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
 test('Asana Atlas supports search, favourites and saved local collections across reload and language switch', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  const response = await page.goto('/studio/index.html?view=atlas', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto('/studio/index.html#atlas', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
   await expect(page.locator('.atlas-card')).toHaveCount(6);
   await page.locator('#v5-atlas-search').fill('guerrero');
@@ -65,7 +67,7 @@ test('Asana Atlas supports search, favourites and saved local collections across
   await page.locator('#v5-atlas-collection').selectOption('collection:Evening reset');
   await expect(page.locator('.atlas-card')).toHaveCount(2);
   await page.locator('#language-toggle').click();
-  await expect(page.locator('.atlas-card')).toContainText('Cat and cow');
+  await expect(page.locator('.atlas-card[data-pose-id="cat"]')).toContainText('Cat and cow');
   await expect(page.locator('.atlas-card')).toHaveCount(2);
   expect(errors).toEqual([]);
 });

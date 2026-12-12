@@ -1,0 +1,35 @@
+# Lucario V5 progress
+
+## Checkpoint A — inventory and isolation
+
+- Commit: `439aab2` (`docs: inventory Lucario V5 architecture and protect Lotus checkpoint`).
+- Branch: `codex/lucario-v5`, created from the accepted Lotus V4 commit `7f545de88e913ee95cccea192461ad846c71771e`.
+- Lotus V4 base and PR #224 were not modified; no merge or deployment occurred.
+- The repository inventory and the two separate IndexedDB schemas are documented in [LUCARIO_V5_ARCHITECTURE.md](LUCARIO_V5_ARCHITECTURE.md).
+
+## Checkpoint B — Flow Engine first slice
+
+Implementation started on this branch. Current work adds:
+
+- Pure, deterministic `analyzeSequence()` rules in `studio/v5/domain/sequence-analysis.mjs`.
+- A Flow Engine panel embedded in the Lotus V4 planner with total time, marked side balance, movement-family variety, family changes, recovery time, phase distribution and an estimated effort rhythm.
+- Decision prompts that show what was detected, the recorded inputs, alternatives, trade-offs and intended outcome. Recommendations are prompts; the instructor retains control.
+- Phase metadata stored in the existing namespaced Lotus V4 local-storage record and associated with pose IDs so it can follow ordinary reordering.
+- The new stylesheet and module are included in the Studio service-worker cache for offline access.
+- Node tests for empty input, phase/side/family calculations, recommendation evidence/trade-offs and bounded normalization.
+
+### Verification so far
+
+- `node --test tests/sequence-analysis-v5.test.mjs tests/studio-v3-contract.test.mjs`: 9 passed.
+- `node --check` passed for the touched JavaScript modules; `git diff --check` passed.
+- `node tools/syntax.mjs`: passed.
+- `node tools/yoga-audit.mjs`: passed.
+- `node tools/build.mjs`: completed and reported `Pages artifact ready`.
+- `node tools/release-audit.mjs` cannot run locally because this environment has no npm and no installed `postcss`; no package installation was attempted. The CI job runs `npm ci` and will provide the full result.
+- Local browser inspection confirmed the editor loads, adding a pose updates the Flow Engine panel, and the panel shows its duration finding and trade-offs. A follow-up visual inspection was interrupted and is not counted as complete.
+- Full PR checks, the strengthened browser scenario and the final visual evidence are pending.
+
+## Remaining work
+
+Lucario V5 is not complete. Smart Class Builder, Atlas search/favorites/collections, persistent editor history and undo/redo, resumable Live Mode, a focused Breathing Room entry point, Academy progress, data-grounded Command Center, centralized ES/EN/IT strings, offline/backup recovery, accessibility review, and the end-to-end browser matrix remain in their planned phases. Do not mark the product ready for human acceptance until Phase G passes.
+

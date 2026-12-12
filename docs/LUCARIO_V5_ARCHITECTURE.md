@@ -38,7 +38,7 @@ Status: Phase A checkpoint, based on `7f545de88e913ee95cccea192461ad846c71771e`.
 
 ## Proposed V5 seams
 
-- `studio/v5/domain/sequence-analysis.js`: pure deterministic analysis over normalized pose records and phase metadata. Returns findings, evidence inputs, alternatives, caveats, and user-editable suggestions; no DOM, storage, network, or medical claims.
+- `studio/v5/domain/sequence-analysis.mjs`: pure deterministic analysis over normalized pose records and phase metadata. Returns findings, evidence inputs, alternatives, caveats, and user-editable suggestions; no DOM, storage, network, or medical claims.
 - `studio/v5/domain/class-builder.js`: deterministic template/rule selection from declared constraints. Returns a proposal plus reasons and exclusions; instructor explicitly applies it.
 - `studio/v5/data/class-repository.js`: compatibility facade over current stores. Read paths first; writes must specify target store and schema. Migration is a separate explicit operation.
 - `studio/v5/i18n/`: catalog and lookup contract, with fallback order `requested locale → English → key`; HTML insertion remains text-only except narrowly reviewed trusted markup.
@@ -52,7 +52,7 @@ These are proposed boundaries, not claims that the modules already exist. Build 
 | Phase | Checkpoint outcome | Exit evidence |
 | --- | --- | --- |
 | A — Inventory and protection | This document; independent branch at the accepted Lotus V4 commit; legacy stores and entry points mapped | Baseline SHA, clean tracked tree before edits, current full quality and browser reports linked in the phase log |
-| B — Studio and sequence analysis | Additive, explainable analysis + editor timeline/phase improvements; library save/duplicate/export preserved | Pure domain tests; real save/edit/reorder/reload browser path; V3/V4 regression suite |
+| B — Studio and sequence analysis | **In progress.** First vertical slice: a pure explainable sequence analysis panel is integrated into the existing Lotus V4 planner; phase tags persist in namespaced V4 metadata. | Pure domain tests pass locally. Full save/edit/reorder/reload and cross-browser checks are pending the branch CI run. |
 | C — Builder and Atlas | Constraint-driven editable class proposal; verified pose metadata and local filters/favorites | Deterministic builder matrix; import/schema compatibility; no external AI/API |
 | D — Live and breathing | Readable live controls and resumable snapshot; breathing room reuses current breathing engine | Keyboard/touch, interruption/reload, reduced-motion and silent-mode browser paths |
 | E — Academy and command center | Locally grounded progress and instructor activity view; learning progress stays local | Metrics derived from stored records only; completion persistence and empty-state checks |

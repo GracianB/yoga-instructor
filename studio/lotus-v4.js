@@ -1,7 +1,11 @@
 import { analyzeSequence } from './v5/domain/sequence-analysis.mjs';
+import { buildClassProposal } from './v5/domain/class-builder.mjs';
+import { catalog } from './app.js';
 
 const META_KEY = 'lotus-v4-planner-meta';
 const PHASES = ['Calentamiento', 'Secuencia principal', 'Equilibrio', 'Relajación', 'Cierre'];
+let pendingProposal = null;
+let proposalFingerprint = '';
 const POSE_RULES = {
   arrive: { family: 'seated arrival', intensity: 0 },
   cat: { family: 'spinal mobility', intensity: 1 },
@@ -53,6 +57,17 @@ function addPlanner() {
       <label>Intensidad<select id="v4-intensity"><option>Suave</option><option selected>Moderada</option><option>Dinámica</option></select></label>
       <label>Objetivo<select id="v4-goal"><option>Presencia y calma</option><option>Movilidad</option><option>Fuerza</option><option>Equilibrio</option><option>Respiración y relajación</option></select></label>
     </div>
+    <section class="v5-builder" aria-labelledby="v5-builder-title">
+      <div class="v5-builder-head"><div><span class="eyebrow">SMART CLASS BUILDER</span><h3 id="v5-builder-title">Crear una propuesta local</h3></div><p>Plantillas y reglas locales; sin servicio de IA.</p></div>
+      <div class="v5-builder-grid">
+        <label>Estilo<select id="v5-style"><option value="hatha">Hatha</option><option value="vinyasa">Vinyasa</option><option value="yin">Yin</option><option value="restorative">Restaurativo</option><option value="mobility">Movilidad</option><option value="balance">Equilibrio</option><option value="breath">Respiración y relajación</option></select></label>
+        <fieldset><legend>Material disponible</legend><label><input type="checkbox" name="v5-material" value="blanket"> Manta</label><label><input type="checkbox" name="v5-material" value="wall"> Pared</label><label><input type="checkbox" name="v5-material" value="bolster"> Cojín</label></fieldset>
+      </div>
+      <details class="v5-exclusions"><summary>Excluir posturas de la propuesta</summary><div data-v5-exclusions></div></details>
+      <label class="v5-preference-label">Preferencias del instructor<textarea id="v5-preferences" rows="2" maxlength="240" placeholder="Un recordatorio para revisar antes de impartir"></textarea></label>
+      <div class="v5-builder-actions"><button class="primary" type="button" data-v5-build>Generar borrador</button><button class="ghost" type="button" data-v5-apply disabled>Reemplazar la secuencia actual con esta propuesta</button></div>
+      <div class="v5-proposal" data-v5-proposal aria-live="polite"></div>
+    </section>
     <div class="v4-templates"><span>Comenzar desde una base:</span>${Object.entries({hatha:'Hatha',vinyasa:'Vinyasa Flow',yin:'Yin',movilidad:'Movilidad',equilibrio:'Equilibrio',respiracion:'Respiración'}).map(([id,label]) => `<button type="button" class="ghost v4-template" data-template="${id}">${label}</button>`).join('')}</div>
     <div class="v4-status" id="v4-status" role="status">Añade posturas desde el Atlas y asígnalas a una fase.</div>
     <section class="v5-flow-review" id="v5-flow-review" aria-labelledby="v5-flow-title">
@@ -69,6 +84,130 @@ function addPlanner() {
   for (const [id, value] of Object.entries({ 'v4-level':meta.level, 'v4-duration':meta.duration, 'v4-intensity':meta.intensity, 'v4-goal':meta.goal })) if (value != null && qs(`#${id}`)) qs(`#${id}`).value = value;
   qsa('#lotus-v4-planner select').forEach(el => el.addEventListener('change', persistMeta));
   qsa('.v4-template').forEach(button => button.addEventListener('click', () => applyTemplate(button.dataset.template)));
+  renderPoseExclusions();
+  qs('[data-v5-build]')?.addEventListener('click', generateProposal);
+  qs('[data-v5-apply]')?.addEventListener('click', () => { void applyProposal(); });
+  qsa('#v4-level, #v4-duration, #v4-intensity, #v4-goal, #v5-style, #v5-preferences, input[name="v5-material"], input[name="v5-exclude-pose"]').forEach(input => {
+    input.addEventListener('input', updateProposalValidity);
+    input.addEventListener('change', updateProposalValidity);
+  });
+}
+
+function currentBuilderFingerprint() {
+  return JSON.stringify({
+    level: qs('#v4-level')?.value,
+    duration: qs('#v4-duration')?.value,
+    intensity: qs('#v4-intensity')?.value,
+    goal: qs('#v4-goal')?.value,
+    style: qs('#v5-style')?.value,
+    materials: qsa('input[name="v5-material"]:checked').map(input => input.value).sort(),
+    excluded: qsa('input[name="v5-exclude-pose"]:checked').map(input => input.value).sort(),
+    preferences: qs('#v5-preferences')?.value.trim().slice(0, 240) || ''
+  });
+}
+
+function updateProposalValidity() {
+  const apply = qs('[data-v5-apply]');
+  const root = qs('[data-v5-proposal]');
+  if (!apply || !pendingProposal?.ok) return;
+  const stale = proposalFingerprint !== currentBuilderFingerprint();
+  apply.disabled = stale;
+  let note = root?.querySelector('[data-v5-stale]');
+  if (stale && root && !note) {
+    note = document.createElement('p'); note.dataset.v5Stale = 'true'; note.className = 'v5-quiet';
+    note.textContent = document.documentElement.lang === 'en' ? 'Inputs changed. Generate a fresh proposal before applying.' : 'Han cambiado las opciones. Genera otra propuesta antes de aplicarla.';
+    root.prepend(note);
+  } else if (!stale) note?.remove();
+}
+
+function renderPoseExclusions() {
+  const root = qs('[data-v5-exclusions]');
+  if (!root) return;
+  root.replaceChildren(...catalog.map(pose => {
+    const label = document.createElement('label');
+    const input = document.createElement('input'); input.type = 'checkbox'; input.name = 'v5-exclude-pose'; input.value = pose.id;
+    const name = document.createElement('span'); name.textContent = document.documentElement.lang === 'en' ? pose.en : pose.es;
+    label.append(input, name); return label;
+  }));
+}
+
+function generateProposal() {
+  const goalMap = { 'Presencia y calma': 'calm', 'Movilidad': 'mobility', 'Fuerza': 'strength', 'Equilibrio': 'balance', 'Respiración y relajación': 'breath' };
+  pendingProposal = buildClassProposal({
+    poses: catalog,
+    durationMinutes: Number(qs('#v4-duration')?.value || 60),
+    level: qs('#v4-level')?.value || 'Todos los niveles',
+    style: qs('#v5-style')?.value || 'hatha',
+    goal: goalMap[qs('#v4-goal')?.value] || '',
+    intensity: qs('#v4-intensity')?.value || 'Moderada',
+    materials: qsa('input[name="v5-material"]:checked').map(input => input.value),
+    excludedPoseIds: qsa('input[name="v5-exclude-pose"]:checked').map(input => input.value),
+    preferences: qs('#v5-preferences')?.value.trim().slice(0, 240) || ''
+  });
+  proposalFingerprint = currentBuilderFingerprint();
+  renderProposal();
+}
+
+function renderProposal() {
+  const root = qs('[data-v5-proposal]');
+  const apply = qs('[data-v5-apply]');
+  if (!root || !apply) return;
+  root.replaceChildren();
+  if (!pendingProposal?.ok) {
+    apply.disabled = true;
+    const message = document.createElement('p'); message.className = 'v5-quiet';
+    message.textContent = pendingProposal?.error === 'no-poses' ? 'No quedan posturas disponibles. Revisa las exclusiones.' : 'La duración debe estar entre 15 y 90 minutos, en incrementos de cinco.';
+    root.append(message); return;
+  }
+  apply.disabled = proposalFingerprint !== currentBuilderFingerprint();
+  const summary = document.createElement('p'); summary.className = 'v5-proposal-summary';
+  summary.textContent = `${pendingProposal.constraints.style} · ${pendingProposal.constraints.durationMinutes} min · ${pendingProposal.items.length} tramos. Edita tiempos y fases antes de aplicar.`;
+  root.append(summary);
+  pendingProposal.items.forEach((item, index) => {
+    const pose = catalog.find(entry => entry.id === item.id);
+    const row = document.createElement('article'); row.className = 'v5-proposal-row';
+    const name = document.createElement('strong'); name.textContent = document.documentElement.lang === 'en' ? pose?.en || item.id : pose?.es || item.id;
+    const durationLabel = document.createElement('label'); durationLabel.textContent = 'Segundos';
+    const duration = document.createElement('input'); duration.type = 'number'; duration.min = '5'; duration.max = '600'; duration.step = '5'; duration.value = item.duration;
+    duration.setAttribute('aria-label', `Duración de ${name.textContent}`);
+    duration.addEventListener('change', () => { const value = Number(duration.value); if (Number.isInteger(value) && value >= 5 && value <= 600) item.duration = value; else duration.value = item.duration; });
+    durationLabel.append(duration);
+    const phaseLabel = document.createElement('label'); phaseLabel.textContent = 'Fase';
+    const phase = document.createElement('select'); phase.setAttribute('aria-label', `Fase de ${name.textContent}`);
+    PHASES.forEach(value => { const option = document.createElement('option'); option.value = value; option.textContent = value; phase.append(option); });
+    phase.value = item.phase; phase.addEventListener('change', () => { item.phase = phase.value; }); phaseLabel.append(phase);
+    const note = document.createElement('small'); note.textContent = `${item.variant} ${item.reason}`;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'text-button'; remove.textContent = 'Quitar'; remove.setAttribute('aria-label', `Quitar ${name.textContent} de la propuesta`);
+    remove.addEventListener('click', () => { pendingProposal.items.splice(index, 1); if (!pendingProposal.items.length) pendingProposal = null; renderProposal(); });
+    row.append(name, durationLabel, phaseLabel, note, remove); root.append(row);
+  });
+  const explanation = document.createElement('ul');
+  pendingProposal.notes.forEach(text => { const li = document.createElement('li'); li.textContent = text; explanation.append(li); });
+  root.append(explanation);
+}
+
+async function applyProposal() {
+  if (!pendingProposal?.ok || !pendingProposal.items.length || proposalFingerprint !== currentBuilderFingerprint()) return;
+  while (qsa('.sequence-item').length) {
+    const controls = qsa('.sequence-item')[0].querySelectorAll('button.remove-item');
+    controls[controls.length - 1]?.click();
+  }
+  pendingProposal.items.forEach(item => qs(`.library-card[data-pose-id="${item.id}"]`)?.click());
+  for (let index = 0; index < pendingProposal.items.length; index += 1) {
+    let row = qsa('.sequence-item')[index];
+    const item = pendingProposal.items[index];
+    if (!item) continue;
+    const duration = row.querySelector('.duration'); duration.value = item.duration; duration.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    row = qsa('.sequence-item')[index];
+    const instructorNote = row?.querySelector('.sequence-notes');
+    if (instructorNote && item.notes) { instructorNote.value = item.notes; instructorNote.dispatchEvent(new Event('change', { bubbles: true })); }
+    const phase = row?.querySelector('.v4-phase');
+    if (phase) { phase.value = item.phase; phase.dispatchEvent(new Event('change', { bubbles: true })); }
+  }
+  qs('#save-sequence')?.click();
+  await new Promise(resolve => setTimeout(resolve, 80));
+  const status = qs('#v4-status'); if (status) status.textContent = 'Propuesta aplicada. Revisa duración, fases y opciones antes de impartir.';
 }
 
 function persistMeta() {

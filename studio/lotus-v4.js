@@ -188,28 +188,19 @@ function renderProposal() {
 
 async function applyProposal() {
   if (!pendingProposal?.ok || !pendingProposal.items.length || proposalFingerprint !== currentBuilderFingerprint()) return;
-  while (qsa('.sequence-item').length) {
-    const controls = qsa('.sequence-item')[0].querySelectorAll('button.remove-item');
-    controls[controls.length - 1]?.click();
-  }
-  pendingProposal.items.forEach(item => qs(`.library-card[data-pose-id="${item.id}"]`)?.click());
-  for (let index = 0; index < pendingProposal.items.length; index += 1) {
-    let row = qsa('.sequence-item')[index];
-    const item = pendingProposal.items[index];
-    if (!item) continue;
-    const duration = row.querySelector('.duration'); duration.value = item.duration; duration.dispatchEvent(new Event('change', { bubbles: true }));
-    await new Promise(resolve => setTimeout(resolve, 0));
-    row = qsa('.sequence-item')[index];
-    const instructorNote = row?.querySelector('.sequence-notes');
-    if (instructorNote && item.notes) { instructorNote.value = item.notes; instructorNote.dispatchEvent(new Event('change', { bubbles: true })); }
-    const phase = row?.querySelector('.v4-phase');
-    if (phase) { phase.value = item.phase; phase.dispatchEvent(new Event('change', { bubbles: true })); }
-  }
-  const saved = await window.YOGA_SAVE_SEQUENCE?.();
+  const items = pendingProposal.items.map(item => ({ id: item.id, duration: item.duration, side: item.side || 'both', notes: item.notes || '', variant: item.variant || '' }));
+  const saved = await window.YOGA_REPLACE_SEQUENCE?.(items);
   const status = qs('#v4-status');
-  if (status) status.textContent = saved
-    ? 'Propuesta aplicada y guardada. Revisa duración, fases y opciones antes de impartir.'
-    : 'Propuesta aplicada, pero el guardado local necesita revisión. Guarda la secuencia antes de salir.';
+  if (!saved) {
+    if (status) status.textContent = 'No se pudo confirmar el guardado local. Revisa los datos e inténtalo otra vez.';
+    return;
+  }
+  await new Promise(resolve => setTimeout(resolve, 0));
+  pendingProposal.items.forEach((item, index) => {
+    const phase = qsa('.sequence-item')[index]?.querySelector('.v4-phase');
+    if (phase && PHASES.includes(item.phase)) { phase.value = item.phase; phase.dispatchEvent(new Event('change', { bubbles: true })); }
+  });
+  if (status) status.textContent = 'Propuesta aplicada y guardada. Revisa duración, fases y opciones antes de impartir.';
 }
 
 function persistMeta() {

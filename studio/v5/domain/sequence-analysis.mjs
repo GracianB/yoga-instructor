@@ -1,4 +1,4 @@
-const PHASE_ORDER = ['Calentamiento', 'Secuencia principal', 'Equilibrio', 'Relajación', 'Cierre'];
+const PHASE_ORDER = ['Calentamiento', 'Progresión', 'Secuencia principal', 'Equilibrio', 'Recuperación', 'Relajación', 'Cierre'];
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 

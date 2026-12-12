@@ -25,6 +25,17 @@ test('analysis accounts for phases, sides, movement families and recovery', () =
   assert.deepEqual(result.phases.map(phase => phase.name), ['Calentamiento', 'Secuencia principal', 'Equilibrio', 'Relajación']);
 });
 
+test('phase analysis retains legacy Lotus V4 values alongside new phases', () => {
+  const result = analyzeSequence([
+    { id: 'legacy-balance', duration: 60, phase: 'Equilibrio' },
+    { id: 'progression', duration: 60, phase: 'Progresión' },
+    { id: 'legacy-relax', duration: 60, phase: 'Relajación' },
+    { id: 'recovery', duration: 60, phase: 'Recuperación' }
+  ]);
+  assert.deepEqual(result.phases.map(phase => phase.name), ['Progresión', 'Equilibrio', 'Recuperación', 'Relajación']);
+  assert.ok(result.phases.every(phase => phase.seconds === 60));
+});
+
 test('duration and pacing recommendations explain evidence and trade-offs', () => {
   const result = analyzeSequence([
     { id: 'a', duration: 60, phase: 'Secuencia principal', side: 'left', family: 'standing', intensity: 2 },

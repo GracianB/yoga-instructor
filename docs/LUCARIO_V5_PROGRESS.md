@@ -50,5 +50,20 @@ Implementation started on this branch. Current work adds:
 
 ## Remaining work
 
-Lucario V5 is not complete. Smart Class Builder, Atlas search/favorites/collections, persistent editor history and undo/redo, resumable Live Mode, a focused Breathing Room entry point, Academy progress, data-grounded Command Center, centralized ES/EN/IT strings, offline/backup recovery, accessibility review, and the end-to-end browser matrix remain in their planned phases. Do not mark the product ready for human acceptance until Phase G passes.
+## Checkpoint D — Builder, Atlas and live-teaching extension
+
+- The local builder supports the six requested duration choices (15, 30, 45, 60, 75 and 90 minutes), distinct deterministic style order/weights, all five new teaching phases and exact five-second duration arithmetic. It uses only the six pose IDs present in the actual Studio catalog; repeated IDs are used only when a longer class needs additional segments. This is a material catalog limit, not a claim that the wider site library is connected.
+- Proposal comparison shows counts, distinct pose IDs and time by phase for two styles. It does not choose a winner. Individual time edits remain editable; the planner summary now distinguishes target time from the actual edited total.
+- V4 continues to recognize the existing `Equilibrio` and `Relajación` phase metadata alongside the new `Progresión` and `Recuperación` phases. No phase-schema migration was introduced.
+- The Atlas can compare two existing catalog records and add the selected poses to the current editor sequence. It does not create new pose descriptions or traditional names.
+- Live Instructor uses a detached copy of the sequence, a per-pose countdown, elapsed session time, next-pose cue, private notes, optional transition chime, pause/resume, previous/next and ±30-second adjustment. Interruption state is kept in `sessionStorage` and can be resumed or discarded; it does not persist live timer changes into either saved class store.
+- The editor has bounded in-memory undo/redo for sequence edits. Routine edits now synchronize both existing IndexedDB class stores through the existing Lotus V3 save adapter; neither database version or store schema changed.
+- Language selection now cycles ES/EN/IT and persists the selection without resetting the class. The Studio shell, planner, Atlas controls and live mode have localized Italian UI. Individual asana names/cues fall back to their existing English text where no Italian catalog content exists; the wider legacy learning and breathing content has not been fully translated.
+- Browser regressions cover Atlas compare/add, editor undo/redo and live-mode interruption recovery in addition to the prior Builder and persistence flow. These browser scenarios still require the PR CI matrix before they can be counted as verified.
+
+## Remaining work and acceptance limits
+
+Lucario V5 is not yet a complete instructor product. The connected constructor catalog remains six asanas; partial phase regeneration, richer transition/material data, a sequenced Academy with persistent learning progress, activity-based Command Center statistics, and broader Italian translation of legacy learning/breathing content are not implemented in this slice. Existing guided breathing, learning exercises, saved classes, import/export and offline shell remain the legacy experiences; they have not been expanded into new subsystems.
+
+Local validation is constrained by this machine's missing npm dependencies and the connected browser relay being offline. Do not treat the current local browser timeout as a pass. Require the complete CI workflow—including the new Playwright cases in Chromium, Firefox and WebKit—and inspect its captured desktop/tablet/mobile evidence before marking this checkpoint accepted. Do not merge or deploy as part of this work.
 

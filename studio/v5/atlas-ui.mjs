@@ -20,11 +20,13 @@ let collections = storedCollections && typeof storedCollections === 'object' && 
   : {};
 
 if (catalog.length && root && search && familyFilter && collectionFilter && selection) {
-  const locale = () => document.documentElement.lang === 'en' ? 'en' : 'es';
-  const strings = () => locale() === 'en' ? {
-    search: 'Search poses', family: 'Family', allFamilies: 'All families', collection: 'Saved collection', allPoses: 'All poses', favoriteOnly: 'Favourites', save: 'Save selection as collection', collectionName: 'Collection name', placeholder: 'Name this collection', choose: 'Select poses for a collection', favorite: 'Add to favourites', unfavorite: 'Remove from favourites', empty: 'No poses match these filters.', variants: 'Variations and general considerations', remove: 'Remove collection', selected: 'Selected poses'
+  const locale = () => document.documentElement.lang === 'es' ? 'es' : 'en';
+  const strings = () => document.documentElement.lang === 'it' ? {
+    search: 'Cerca posizioni', family: 'Famiglia', allFamilies: 'Tutte', collection: 'Raccolta salvata', allPoses: 'Tutte le posizioni', favoriteOnly: 'Preferite', save: 'Salva selezione come raccolta', collectionName: 'Nome raccolta', placeholder: 'Dai un nome alla raccolta', choose: 'Seleziona posizioni per una raccolta', favorite: 'Aggiungi ai preferiti', unfavorite: 'Rimuovi dai preferiti', empty: 'Nessuna posizione corrisponde ai filtri.', variants: 'Varianti e considerazioni generali', remove: 'Rimuovi raccolta', selected: 'Posizioni selezionate', compare: 'Confronta due posizioni', add: 'Aggiungi selezione al costruttore', chooseTwo: 'Seleziona esattamente due posizioni per confrontarle.', added: 'Posizioni aggiunte al costruttore.', addFailed: 'Seleziona almeno una posizione.', comparison: 'Confronto delle posizioni'
+  } : locale() === 'en' ? {
+    search: 'Search poses', family: 'Family', allFamilies: 'All families', collection: 'Saved collection', allPoses: 'All poses', favoriteOnly: 'Favourites', save: 'Save selection as collection', collectionName: 'Collection name', placeholder: 'Name this collection', choose: 'Select poses for a collection', favorite: 'Add to favourites', unfavorite: 'Remove from favourites', empty: 'No poses match these filters.', variants: 'Variations and general considerations', remove: 'Remove collection', selected: 'Selected poses', compare: 'Compare two poses', add: 'Add selection to builder', chooseTwo: 'Select exactly two poses to compare.', added: 'Poses added to the builder.', addFailed: 'Select at least one pose.', comparison: 'Pose comparison'
   } : {
-    search: 'Buscar posturas', family: 'Familia', allFamilies: 'Todas', collection: 'Colección guardada', allPoses: 'Todas las posturas', favoriteOnly: 'Favoritas', save: 'Guardar selección como colección', collectionName: 'Nombre de colección', placeholder: 'Nombra esta colección', choose: 'Seleccionar posturas para una colección', favorite: 'Añadir a favoritos', unfavorite: 'Quitar de favoritos', empty: 'Ninguna postura coincide con estos filtros.', variants: 'Variantes y precauciones generales', remove: 'Eliminar colección', selected: 'Posturas seleccionadas'
+    search: 'Buscar posturas', family: 'Familia', allFamilies: 'Todas', collection: 'Colección guardada', allPoses: 'Todas las posturas', favoriteOnly: 'Favoritas', save: 'Guardar selección como colección', collectionName: 'Nombre de colección', placeholder: 'Nombra esta colección', choose: 'Seleccionar posturas para una colección', favorite: 'Añadir a favoritos', unfavorite: 'Quitar de favoritos', empty: 'Ninguna postura coincide con estos filtros.', variants: 'Variantes y precauciones generales', remove: 'Eliminar colección', selected: 'Posturas seleccionadas', compare: 'Comparar dos posturas', add: 'Añadir selección al constructor', chooseTwo: 'Selecciona exactamente dos posturas para compararlas.', added: 'Posturas añadidas al constructor.', addFailed: 'Selecciona al menos una postura.', comparison: 'Comparación de posturas'
   };
 
   function renderControls() {
@@ -49,6 +51,8 @@ if (catalog.length && root && search && familyFilter && collectionFilter && sele
       label.append(input, name); return label;
     }));
     document.querySelector('[data-v5-collection-save]').textContent = text.save;
+    document.querySelector('[data-v5-atlas-compare]').textContent = text.compare;
+    document.querySelector('[data-v5-atlas-add]').textContent = text.add;
     document.querySelector('#v5-collection-name').previousElementSibling.textContent = text.collectionName;
     document.querySelector('#v5-collection-name').placeholder = text.placeholder;
   }
@@ -85,7 +89,30 @@ if (catalog.length && root && search && familyFilter && collectionFilter && sele
     }));
     if (!visible.length) { const empty = document.createElement('p'); empty.className = 'v5-quiet'; empty.textContent = strings().empty; root.append(empty); }
     const count = document.querySelector('[data-v5-atlas-count]');
-    if (count) count.textContent = locale() === 'en' ? `${visible.length} of ${catalog.length} poses shown` : `${visible.length} de ${catalog.length} posturas visibles`;
+    if (count) count.textContent = document.documentElement.lang === 'it' ? `${visible.length} di ${catalog.length} posizioni visibili` : locale() === 'en' ? `${visible.length} of ${catalog.length} poses shown` : `${visible.length} de ${catalog.length} posturas visibles`;
+  }
+
+  function selectedPoses() {
+    const ids = [...selection.querySelectorAll('input:checked')].map(input => input.value);
+    return catalog.filter(pose => ids.includes(pose.id));
+  }
+
+  function compareSelected() {
+    const text = strings(); const selected = selectedPoses(); const root = document.querySelector('[data-v5-atlas-comparison]');
+    root.replaceChildren(); root.hidden = false;
+    if (selected.length !== 2) { root.textContent = text.chooseTwo; return; }
+    const heading = document.createElement('h3'); heading.textContent = text.comparison; root.append(heading);
+    const grid = document.createElement('div'); grid.className = 'v5-atlas-compare-grid';
+    for (const pose of selected) {
+      const card = document.createElement('article'); const name = document.createElement('h4'); name.textContent = pose[locale()];
+      const sanskrit = document.createElement('p'); sanskrit.className = 'sanskrit'; sanskrit.textContent = pose.sanskrit;
+      const family = document.createElement('p'); family.textContent = pose.family;
+      const cue = document.createElement('p'); cue.textContent = pose.cue[locale()];
+      const variant = document.createElement('p'); variant.textContent = `${pose.variant[locale()]} ${pose.props[locale()]}`;
+      const caution = document.createElement('p'); caution.textContent = pose.caution[locale()];
+      card.append(name, sanskrit, family, cue, variant, caution); grid.append(card);
+    }
+    root.append(grid);
   }
 
   search.addEventListener('input', render);
@@ -99,6 +126,15 @@ if (catalog.length && root && search && familyFilter && collectionFilter && sele
     save(COLLECTIONS_KEY, collections);
     document.querySelector('#v5-collection-name').value = '';
     renderControls(); render(); collectionFilter.value = `collection:${name}`; render();
+  });
+  document.querySelector('[data-v5-atlas-compare]').addEventListener('click', compareSelected);
+  document.querySelector('[data-v5-atlas-add]').addEventListener('click', async () => {
+    const text = strings(); const ids = selectedPoses().map(pose => pose.id);
+    if (!ids.length || typeof window.YOGA_ADD_POSES !== 'function') { const count = document.querySelector('[data-v5-atlas-count]'); if (count) count.textContent = text.addFailed; return; }
+    const added = await window.YOGA_ADD_POSES(ids);
+    if (!added) return;
+    const count = document.querySelector('[data-v5-atlas-count]'); if (count) count.textContent = text.added;
+    location.hash = 'editor';
   });
   window.LUCARIO_RENDER_ATLAS = render;
   renderControls(); render();

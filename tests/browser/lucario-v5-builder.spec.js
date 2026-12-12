@@ -26,6 +26,11 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   const firstDuration = page.locator('.v5-proposal-row').first().getByRole('spinbutton');
   await firstDuration.fill('300');
   await firstDuration.dispatchEvent('change');
+  for (const row of await page.locator('.v5-proposal-row').all()) {
+    const duration = row.getByRole('spinbutton');
+    if (await duration.inputValue() !== '300') { await duration.fill('600'); await duration.dispatchEvent('change'); }
+  }
+  await expect(page.locator('[data-v5-proposal-summary]')).toContainText('25 min');
   await page.locator('[data-v5-apply]').click();
 
   await expect(page.locator('.sequence-item')).toHaveCount(3);
@@ -110,5 +115,61 @@ test('Asana Atlas supports search, favourites and saved local collections across
   await page.locator('#language-toggle').click();
   await expect(page.locator('.atlas-card[data-pose-id="cat"]')).toContainText('Cat and cow');
   await expect(page.locator('.atlas-card')).toHaveCount(2);
+  await page.locator('#language-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  await expect(page.locator('[data-v5-atlas-compare]')).toHaveText('Confronta due posizioni');
   expect(errors).toEqual([]);
+});
+
+test('Atlas compares verified catalog entries and adds selected poses to the existing builder', async ({ page }) => {
+  await page.goto('/studio/index.html#atlas', { waitUntil: 'domcontentloaded' });
+  await page.locator('[name="v5-atlas-select"][value="cat"]').check();
+  await page.locator('[name="v5-atlas-select"][value="tree"]').check();
+  await page.locator('[data-v5-atlas-compare]').click();
+  await expect(page.locator('[data-v5-atlas-comparison]')).toBeVisible();
+  await expect(page.locator('.v5-atlas-compare-grid article')).toHaveCount(2);
+  await expect(page.locator('[data-v5-atlas-comparison]')).toContainText('Marjaryasana / Bitilasana');
+  await page.locator('[data-v5-atlas-add]').click();
+  await expect(page).toHaveURL(/#editor$/);
+  await expect(page.locator('.sequence-item')).toHaveCount(2);
+  await expect(page.locator('.sequence-item').nth(0)).toHaveAttribute('data-pose-id', 'cat');
+  await expect(page.locator('.sequence-item').nth(1)).toHaveAttribute('data-pose-id', 'tree');
+});
+
+test('Sequence editor supports in-memory undo and redo for duration and order edits', async ({ page }) => {
+  await page.goto('/studio/index.html#editor', { waitUntil: 'domcontentloaded' });
+  await page.locator('.library-card[data-pose-id="arrive"]').click();
+  await page.locator('.library-card[data-pose-id="cat"]').click();
+  const firstDuration = page.locator('.sequence-item').first().locator('.duration');
+  const originalDuration = await firstDuration.inputValue();
+  await firstDuration.fill('90');
+  await firstDuration.dispatchEvent('change');
+  await page.locator('#undo-sequence').click();
+  await expect(page.locator('.sequence-item').first().locator('.duration')).toHaveValue(originalDuration);
+  await page.locator('#redo-sequence').click();
+  await expect(page.locator('.sequence-item').first().locator('.duration')).toHaveValue('90');
+  await page.locator('.sequence-item').first().locator('button').nth(3).click();
+  await expect(page.locator('.sequence-item').first()).toHaveAttribute('data-pose-id', 'cat');
+  await page.locator('#undo-sequence').click();
+  await expect(page.locator('.sequence-item').first()).toHaveAttribute('data-pose-id', 'arrive');
+  await page.locator('#redo-sequence').click();
+  await expect(page.locator('.sequence-item').first()).toHaveAttribute('data-pose-id', 'cat');
+});
+
+test('Italian language switching preserves the active sequence and legacy V4 phases', async ({ page }) => {
+  await page.goto('/studio/index.html#editor', { waitUntil: 'domcontentloaded' });
+  await page.locator('.library-card[data-pose-id="arrive"]').click();
+  const duration = await page.locator('.sequence-item .duration').inputValue();
+  const phase = page.locator('.sequence-item .v4-phase').first();
+  await phase.selectOption('Equilibrio');
+  await phase.dispatchEvent('change');
+  for (let index = 0; index < 2; index += 1) await page.locator('#language-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  await expect(page.locator('.sequence-item')).toHaveCount(1);
+  await expect(page.locator('.sequence-item .duration').first()).toHaveValue(duration);
+  await expect(page.locator('.sequence-item .v4-phase').first()).toHaveValue('Equilibrio');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  await expect(page.locator('.sequence-item .duration').first()).toHaveValue(duration);
+  await expect(page.locator('.sequence-item .v4-phase').first()).toHaveValue('Equilibrio');
 });

@@ -12,8 +12,12 @@ const search = document.querySelector('#v5-atlas-search');
 const familyFilter = document.querySelector('#v5-atlas-family');
 const collectionFilter = document.querySelector('#v5-atlas-collection');
 const selection = document.querySelector('[data-v5-atlas-selection]');
-const favorites = new Set(read(FAVORITES_KEY, []));
-let collections = read(COLLECTIONS_KEY, {});
+const storedFavorites = read(FAVORITES_KEY, []);
+const favorites = new Set(Array.isArray(storedFavorites) ? storedFavorites.filter(id => catalog.some(pose => pose.id === id)) : []);
+const storedCollections = read(COLLECTIONS_KEY, {});
+let collections = storedCollections && typeof storedCollections === 'object' && !Array.isArray(storedCollections)
+  ? Object.fromEntries(Object.entries(storedCollections).filter(([, ids]) => Array.isArray(ids)).map(([name, ids]) => [name, ids.filter(id => catalog.some(pose => pose.id === id))]))
+  : {};
 
 if (catalog.length && root && search && familyFilter && collectionFilter && selection) {
   const locale = () => document.documentElement.lang === 'en' ? 'en' : 'es';
@@ -54,7 +58,7 @@ if (catalog.length && root && search && familyFilter && collectionFilter && sele
     const query = search.value.trim().toLocaleLowerCase(locale());
     const family = familyFilter.value;
     const saved = collectionFilter.value;
-    const ids = saved.startsWith('collection:') ? new Set(collections[saved.slice(11)] || []) : null;
+    const ids = saved.startsWith('collection:') ? new Set(Array.isArray(collections[saved.slice(11)]) ? collections[saved.slice(11)] : []) : null;
     const visible = catalog.filter(pose => {
       const searchable = [pose.es, pose.en, pose.sanskrit, pose.family, pose.category?.es, pose.category?.en, pose.cue?.es, pose.cue?.en, pose.variant?.es, pose.variant?.en].join(' ').toLocaleLowerCase(locale());
       if (query && !searchable.includes(query)) return false;
@@ -80,7 +84,8 @@ if (catalog.length && root && search && familyFilter && collectionFilter && sele
       details.append(summary, detail); body.append(header, title, sanskrit, cue, details); card.append(art, body); return card;
     }));
     if (!visible.length) { const empty = document.createElement('p'); empty.className = 'v5-quiet'; empty.textContent = strings().empty; root.append(empty); }
-    const count = document.querySelector('#library-count'); if (count) count.textContent = `${visible.length} / ${catalog.length}`;
+    const count = document.querySelector('[data-v5-atlas-count]');
+    if (count) count.textContent = locale() === 'en' ? `${visible.length} of ${catalog.length} poses shown` : `${visible.length} de ${catalog.length} posturas visibles`;
   }
 
   search.addEventListener('input', render);

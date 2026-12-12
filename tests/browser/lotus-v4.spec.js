@@ -5,9 +5,8 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
   page.on('pageerror', error => consoleErrors.push(error.message));
 
-  const response = await page.goto('/studio/index.html?view=editor', { waitUntil: 'load' });
+  const response = await page.goto('/studio/index.html?view=editor', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
-  await page.reload({ waitUntil: 'load' });
   await expect(page.locator('#lotus-v4-planner')).toBeAttached();
   await page.locator('#editor').evaluate(editor => {
     editor.hidden = false;

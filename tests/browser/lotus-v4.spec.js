@@ -5,7 +5,8 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
   page.on('pageerror', error => consoleErrors.push(error.message));
 
-  await page.goto('./index.html', { waitUntil: 'domcontentloaded' });
+  const response = await page.goto('/studio/index.html', { waitUntil: 'domcontentloaded' });
+  expect(response?.status()).toBe(200);
   await expect(page.locator('#welcome-title')).toBeVisible();
   await page.locator('[data-choice="teach"]').click();
   await expect(page).toHaveURL(/#editor$/);

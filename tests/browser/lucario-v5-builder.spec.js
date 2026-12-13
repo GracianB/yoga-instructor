@@ -8,6 +8,7 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   expect(response?.status()).toBe(200);
   await page.locator('#language-toggle').click();
   await expect(page.locator('#v5-style')).toBeVisible();
+  await expect(page.locator('#class-picker')).toBeVisible();
   await page.locator('#v5-style').selectOption('mobility');
   await page.locator('#v4-duration').selectOption('30');
   await page.locator('#v4-goal').selectOption({ label: 'Mobility' });
@@ -48,7 +49,7 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   await expect(page.locator('#class-picker')).toBeVisible();
   const activeClassId = await page.locator('#class-picker').inputValue();
   await page.locator('#save-sequence').click();
-  await expect(page.locator('#save-state')).toContainText(/guardad[oa] localmente/i);
+  await expect(page.locator('#save-state')).toContainText(/guardado localmente|saved locally/i);
   const readStoredDurations = () => page.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('yoga-studio', 2);

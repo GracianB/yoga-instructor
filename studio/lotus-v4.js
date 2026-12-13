@@ -485,7 +485,7 @@ function openImmersive(recovered = null) {
     total.textContent = `${mmss(elapsed)} ${text.minutes} · ${index + 1} / ${items.length}`;
     overlay.querySelector('[data-prev]').disabled = index === 0;
     overlay.querySelector('[data-next]').textContent = index === items.length - 1 ? text.close : text.next;
-    overlay.querySelector('[data-pause]').textContent = paused ? text.start : text.pause;
+    overlay.querySelector('[data-pause]').textContent = paused ? (recovered ? text.resume : text.start) : text.pause;
     saveLive();
   };
   const close = (keepRecovery = false) => { clearInterval(clock); document.removeEventListener('visibilitychange', onVisibilityChange); if (!keepRecovery) sessionStorage.removeItem(LIVE_KEY); overlay.remove(); if (document.fullscreenElement) document.exitFullscreen?.(); };

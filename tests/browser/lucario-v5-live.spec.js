@@ -6,10 +6,15 @@ test('Live Instructor uses a session snapshot, adjusts its timer and resumes wit
   await page.goto('/studio/index.html#editor', { waitUntil: 'domcontentloaded' });
   await page.locator('#language-toggle').click();
   await expect(page.locator('#lotus-v4-planner')).toBeVisible();
+  await expect(page.locator('#class-picker')).toBeVisible();
   await page.locator('.library-card[data-pose-id="arrive"]').click();
   await page.locator('.library-card[data-pose-id="cat"]').click();
+  await expect(page.locator('.sequence-item')).toHaveCount(2);
+  const instructorNote = page.locator('.sequence-item').nth(0).locator('.sequence-notes');
+  await instructorNote.fill('Private cue for this group');
+  await expect(instructorNote).toHaveValue('Private cue for this group');
   await page.locator('.sequence-item').nth(0).locator('.duration').fill('35');
-  await page.locator('.sequence-item').nth(0).locator('.sequence-notes').fill('Private cue for this group');
+  await expect(page.locator('.sequence-item').nth(0).locator('.sequence-notes')).toHaveValue('Private cue for this group');
   await page.locator('#save-sequence').click();
   await expect(page.locator('#save-state')).toContainText('Saved locally');
   const savedBefore = await page.locator('.sequence-item .duration').evaluateAll(nodes => nodes.map(node => Number(node.value)));

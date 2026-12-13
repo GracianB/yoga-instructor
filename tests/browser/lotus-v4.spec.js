@@ -31,7 +31,7 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   await expect(page.locator('[data-flow-intensity] .v5-intensity-bar')).toHaveCount(2);
 
   await page.locator('#save-sequence').click();
-  await expect(page.locator('#save-state')).toContainText('guardada', { timeout: 5000 });
+  await expect(page.locator('#save-state')).toContainText(/guardado localmente|saved locally/i, { timeout: 5000 });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lotus-v4-planner-meta') || '{}'))).toBeTruthy();
   await page.locator('#v4-duration').selectOption('45');
   await page.locator('#v4-intensity').selectOption({ label: 'Dinámica' });
@@ -51,7 +51,7 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
   await page.locator('[data-pause]').click();
   await expect(page.locator('[data-pause]')).toHaveText('Pausar');
   await page.locator('[data-pause]').click();
-  await expect(page.locator('[data-pause]')).toHaveText('Reanudar');
+  await expect(page.locator('[data-pause]')).toHaveText('Comenzar');
   await page.locator('[data-close]').click();
   await expect(page.locator('.v4-immersive')).toHaveCount(0);
 

@@ -4,15 +4,14 @@ test('Live Instructor uses a session snapshot, adjusts its timer and resumes wit
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/studio/index.html#editor', { waitUntil: 'domcontentloaded' });
+  await page.locator('#language-toggle').click();
   await expect(page.locator('#lotus-v4-planner')).toBeVisible();
   await page.locator('.library-card[data-pose-id="arrive"]').click();
   await page.locator('.library-card[data-pose-id="cat"]').click();
   await page.locator('.sequence-item').nth(0).locator('.duration').fill('35');
-  await page.locator('.sequence-item').nth(0).locator('.duration').dispatchEvent('change');
   await page.locator('.sequence-item').nth(0).locator('.sequence-notes').fill('Private cue for this group');
-  await page.locator('.sequence-item').nth(0).locator('.sequence-notes').dispatchEvent('change');
   await page.locator('#save-sequence').click();
-  await expect(page.locator('#save-state')).toContainText(/guardad[oa] localmente/i);
+  await expect(page.locator('#save-state')).toContainText('Saved locally');
   const savedBefore = await page.locator('.sequence-item .duration').evaluateAll(nodes => nodes.map(node => Number(node.value)));
 
   await page.locator('#teach-sequence').click();
@@ -34,7 +33,7 @@ test('Live Instructor uses a session snapshot, adjusts its timer and resumes wit
   await page.locator('[data-live-recovery]').click();
   await expect(page.locator('.v4-immersive')).toBeVisible();
   await expect(page.locator('[data-live-title]')).toContainText('Cat and cow');
-  await expect(page.locator('[data-pause]')).toHaveText('Reanudar');
+  await expect(page.locator('[data-pause]')).toHaveText('Resume');
   await page.locator('[data-close]').click();
   const savedAfterResume = await page.locator('.sequence-item .duration').evaluateAll(nodes => nodes.map(node => Number(node.value)));
   expect(savedAfterResume).toEqual(savedBefore);

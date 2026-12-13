@@ -46,10 +46,12 @@ test('Lotus V4 funciona en el viewport solicitado', async ({ page }, testInfo) =
 
   await page.locator('#teach-sequence').click();
   await expect(page.locator('.v4-immersive')).toBeVisible();
-  await expect(page.locator('[data-live-timer]')).toHaveText(/00:/);
+  await expect(page.locator('[data-live-timer]')).toHaveText('01:00');
+  await expect(page.locator('[data-pause]')).toHaveText('Comenzar');
+  await page.locator('[data-pause]').click();
+  await expect(page.locator('[data-pause]')).toHaveText('Pausar');
   await page.locator('[data-pause]').click();
   await expect(page.locator('[data-pause]')).toHaveText('Reanudar');
-  await page.locator('[data-pause]').click();
   await page.locator('[data-close]').click();
   await expect(page.locator('.v4-immersive')).toHaveCount(0);
 

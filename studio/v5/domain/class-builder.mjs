@@ -85,9 +85,12 @@ export function buildClassProposal(options = {}) {
   const targetSeconds = durationMinutes * 60;
   const minimumCount = Math.ceil(targetSeconds / 600);
   const chosen = [];
-  while (chosen.length < Math.max(available.length, minimumCount, PHASES.length)) {
+  // Keep short classes focused (three poses at 15–30 minutes) while adding
+  // enough segments for the ten-minute per-pose ceiling in longer classes.
+  const targetCount = Math.max(3, minimumCount);
+  while (chosen.length < targetCount) {
     for (const id of available) {
-      if (chosen.length >= 30 || chosen.length >= Math.max(available.length, minimumCount, PHASES.length)) break;
+      if (chosen.length >= 30 || chosen.length >= targetCount) break;
       chosen.push(id);
     }
   }

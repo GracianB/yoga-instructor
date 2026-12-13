@@ -6,10 +6,11 @@ test('Smart Class Builder creates an editable local proposal and applies it to L
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   const response = await page.goto('/studio/index.html#editor', { waitUntil: 'domcontentloaded' });
   expect(response?.status()).toBe(200);
+  await page.locator('#language-toggle').click();
   await expect(page.locator('#v5-style')).toBeVisible();
   await page.locator('#v5-style').selectOption('mobility');
   await page.locator('#v4-duration').selectOption('30');
-  await page.locator('#v4-goal').selectOption({ label: 'Movilidad' });
+  await page.locator('#v4-goal').selectOption({ label: 'Mobility' });
   await page.locator('.v5-exclusions summary').click();
   await expect(page.locator('[name="v5-exclude-pose"][value="cat"]')).toBeVisible();
   await page.locator('[name="v5-exclude-pose"][value="cat"]').check();
@@ -143,12 +144,11 @@ test('Sequence editor supports in-memory undo and redo for duration and order ed
   const firstDuration = page.locator('.sequence-item').first().locator('.duration');
   const originalDuration = await firstDuration.inputValue();
   await firstDuration.fill('90');
-  await firstDuration.dispatchEvent('change');
   await page.locator('#undo-sequence').click();
   await expect(page.locator('.sequence-item').first().locator('.duration')).toHaveValue(originalDuration);
   await page.locator('#redo-sequence').click();
   await expect(page.locator('.sequence-item').first().locator('.duration')).toHaveValue('90');
-  await page.locator('.sequence-item').first().locator('button').nth(3).click();
+  await page.locator('.sequence-item').first().getByRole('button', { name: 'Bajar' }).click();
   await expect(page.locator('.sequence-item').first()).toHaveAttribute('data-pose-id', 'cat');
   await page.locator('#undo-sequence').click();
   await expect(page.locator('.sequence-item').first()).toHaveAttribute('data-pose-id', 'arrive');

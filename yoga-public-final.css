@@ -1111,3 +1111,7 @@ html body #main .yoga-offer-card{border-radius:8px!important}
 html body #main #guia.yoga-practice-match{border-radius:10px}
 html body #main #dudas .yoga-clarity-heading h2{letter-spacing:-.045em}
 html body #main #contacto #v76-enquiry.v76-enquiry{border-radius:12px!important}
+
+
+/* A calm, explicit next step between offer and orientation. */
+html body #main .yoga-next-step{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;margin:clamp(22px,4vw,46px) 0;padding:clamp(18px,2.6vw,28px);border:1px solid color-mix(in srgb,var(--sage) 36%,var(--line));border-radius:16px;background:linear-gradient(110deg,color-mix(in srgb,var(--sage) 10%,transparent),transparent 68%)}.yoga-next-step-kicker{display:block;margin-bottom:.55rem;color:var(--sage);font:700 .66rem/1.4 var(--mono);letter-spacing:.1em}.yoga-next-step h3{margin:0 0 .35rem;font:500 clamp(1.35rem,2.4vw,2.15rem)/1.06 var(--serif);letter-spacing:-.03em}.yoga-next-step p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.5}.yoga-next-step-cta{display:inline-flex;align-items:center;justify-content:center;gap:.7rem;flex:0 0 auto;min-height:48px;padding:.75rem 1rem;border-radius:999px;background:var(--sage);color:#fff;text-decoration:none;font-weight:700}.yoga-next-step-cta:hover,.yoga-next-step-cta:focus-visible{filter:brightness(.92);transform:translateY(-2px)}@media(max-width:650px){html body #main .yoga-next-step{align-items:stretch;flex-direction:column}.yoga-next-step-cta{width:100%}}

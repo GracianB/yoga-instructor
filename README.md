@@ -47,7 +47,7 @@ Not sure where to begin? The [**practice orientation**](https://gracianb.github.
 
 The public portfolio documents these chapters:
 
-- **Madrid, 2019:** yoga instructor training.
+- **Madrid, 2019:** Certificado de Profesionalidad (nivel 3) AFDA0311 «Instrucción en Yoga» · Colegio Menesiano · 550 h con prácticas.
 - **Lisbon, 2020–2021:** workplace wellbeing practice in the Majorel / Google–YouTube operational environment.
 - **Murcia, 2022–June 2026:** yoga teaching at Mood Fitness.
 

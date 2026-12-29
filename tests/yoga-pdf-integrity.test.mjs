@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 
-// Verified PDF copies from GracianB/GracianB PR #48, commit 5524b57.
+// Yoga PDFs revised 2026-12-29: certification stated as Certificado de Profesionalidad AFDA0311 Instrucción en Yoga.
+// Previously the verified copies from GracianB/GracianB PR #48, commit 5524b57.
 // Update a digest intentionally when the source document is revised.
 const pdfs=Object.freeze([
- {path:"assets/CV_Gracian_Baena_Yoga_EN.pdf",sha256:"731f5bdb5b4042d25e4f38a26365e59b43a715f5a862a4f4344dc98f5b6b0316",bytes:207226},
- {path:"assets/CV_Gracian_Baena_Yoga_ES.pdf",sha256:"801391b5c29c90cd5e286935df2f3e5d07caa10241440931c9d48b63ca7198db",bytes:207257},
- {path:"Gracian_Baena_Cover_Letter_Yoga_EN.pdf",sha256:"0cd62e143a195b6229b6952c61c64351e7ca623185847968d245dabba43e545b",bytes:161268},
- {path:"Gracian_Baena_Carta_Yoga_ES.pdf",sha256:"5bfe678a6da6820ed98d2abcb9dd7b105cdb442802fef7fa83598392f2727e12",bytes:163153}
+ {path:"assets/CV_Gracian_Baena_Yoga_EN.pdf",sha256:"60d8fe6db937f4d85d90f2d0751ae9ce8f7e924cd754c07bc1401073ee0b8b29",bytes:230531},
+ {path:"assets/CV_Gracian_Baena_Yoga_ES.pdf",sha256:"850a14f07802304a24257806ccdc6146f2798f32175e0b1866af5633a611228c",bytes:229611},
+ {path:"Gracian_Baena_Cover_Letter_Yoga_EN.pdf",sha256:"05061b64780112f105bf48eef6794478180d3ad379b1d3b394084674ec4c0ffe",bytes:200803},
+ {path:"Gracian_Baena_Carta_Yoga_ES.pdf",sha256:"9e344843d7c2a86b5000b94071dd389cc4d3c2709cb1e30445212b2e1f4256aa",bytes:201893}
 ]);
 const homepage=await readFile(new URL("../index.html",import.meta.url),"utf8");
 for(const doc of pdfs){

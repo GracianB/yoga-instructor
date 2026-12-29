@@ -312,11 +312,11 @@ def cv(lang: str):
     # —— PROFILE ——
     y = pdf.kicker("Perfil" if es else "Profile", y)
     profile = (
-        "Instructor certificado (Madrid 2019). Combino presencia en sala, adaptación multi-nivel "
+        "Certificado de Profesionalidad AFDA0311 Instrucción en Yoga (Madrid, 2019). Combino presencia en sala, adaptación multi-nivel "
         "y experiencia corporativa (Majorel · Google / YouTube). Clases honestas: cuerpo, "
         "respiración y atención — con método y calidez. Disponible para sala, 1:1 y equipos."
         if es
-        else "Certified instructor (Madrid 2019). I combine room presence, multi-level teaching "
+        else "Official Professional Certificate AFDA0311 Yoga Instruction (Madrid, 2019). I combine room presence, multi-level teaching "
         "and corporate experience (Majorel · Google / YouTube). Honest classes: body, breath "
         "and attention — with method and warmth. Available for studio, 1:1 and teams."
     )
@@ -418,9 +418,9 @@ def cv(lang: str):
     edu_items = [
         (
             "Instructor de Yoga · Madrid · 2019" if es else "Yoga Instructor · Madrid · 2019",
-            "Certificación oficial. Asanas, pranayama y filosofía. Prácticas en Madrid."
+            "Certificado de Profesionalidad (nivel 3) AFDA0311 Instrucción en Yoga · Colegio Menesiano, Madrid · 550 h con prácticas. Asanas, pranayama y filosofía."
             if es
-            else "Official certification. Asana, pranayama and philosophy. Placements in Madrid.",
+            else "Official Spanish Professional Certificate (Level 3) AFDA0311 Yoga Instruction · Colegio Menesiano, Madrid · 550 h incl. work placement. Asana, pranayama and philosophy.",
         ),
         (
             "Grado en Turismo · Erasmus · Italia" if es else "Tourism Degree · Erasmus · Italy",
@@ -555,8 +555,8 @@ def cover(es: bool):
                 "Tras un cambio de titularidad el hueco se cerró; yo sigo enseñando. "
                 "Antes, como Wellness Ambassador en Majorel, llevé programas de yoga y "
                 "bienestar para equipos de Google y YouTube. La base de disciplina y "
-                "presencia viene del Shaolin Temple (2016–2019) y de la certificación "
-                "oficial en Madrid (2019)."
+                "presencia viene del Shaolin Temple (2016–2019) y del Certificado de "
+                "Profesionalidad AFDA0311 Instrucción en Yoga (Madrid, 2019)."
             ),
             (
                 "Busco un espacio honesto para clases multi-nivel: cuerpo, respiración y "
@@ -580,8 +580,8 @@ def cover(es: bool):
                 "After a change of ownership the slot closed; I continue teaching. Before "
                 "that, as Wellness Ambassador at Majorel, I ran yoga and wellbeing "
                 "programmes for Google and YouTube teams. My foundation in discipline and "
-                "presence comes from Shaolin Temple (2016–2019) and official certification "
-                "in Madrid (2019)."
+                "presence comes from Shaolin Temple (2016–2019) and the Official Professional "
+                "Certificate AFDA0311 Yoga Instruction (Madrid, 2019)."
             ),
             (
                 "I am looking for an honest multi-level space: body, breath and attention, "

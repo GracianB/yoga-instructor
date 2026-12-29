@@ -14,6 +14,11 @@ function contrast(fg,bg){
   return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
 }
 
+const PALETTE={
+  light:{sage:'#345941',bg:'#f4f0e7',methodAccent:'#6b8061'},
+  dark:{sage:'#c0ceab',bg:'#101914',methodAccent:'#becda9'}
+};
+
 test('V2.2 evergreen palette preserves readable text and cohesive surfaces in light/dark',async({page})=>{
   await page.goto('/dist/index.html',{waitUntil:'domcontentloaded'});
   for(const theme of ['light','dark']){
@@ -37,8 +42,9 @@ test('V2.2 evergreen palette preserves readable text and cohesive surfaces in li
         previewVisible:computed('#v76-results').display
       };
     });
-    expect(ui.sage).toBe(theme==='light'?'#256448':'#9bddb6');
-    expect(ui.bg).toBe(theme==='light'?'#f3f7f1':'#07140f');
+    // Palette pinned to the PRESENCIA redesign (#222). Update PALETTE when the palette changes on purpose.
+    expect(ui.sage).toBe(PALETTE[theme].sage);
+    expect(ui.bg).toBe(PALETTE[theme].bg);
     expect(contrast(ui.ink,ui.surface),'Core text should meet WCAG AA').toBeGreaterThanOrEqual(4.5);
     expect(contrast(ui.muted,ui.surface),'Muted text should meet WCAG AA').toBeGreaterThanOrEqual(4.5);
     expect(contrast(ui.sage,ui.surface),'Green labels should meet WCAG AA').toBeGreaterThanOrEqual(4.5);
@@ -48,7 +54,7 @@ test('V2.2 evergreen palette preserves readable text and cohesive surfaces in li
     expect(ui.indexBg).toContain('gradient');
     expect(ui.cardsBg).toContain('gradient');
     expect(ui.formBg).toContain('gradient');
-    expect(ui.methodAccent).toBe(theme==='light'?'#4c8d68':'#a8e1c2');
+    expect(ui.methodAccent).toBe(PALETTE[theme].methodAccent);
   }
 });
 

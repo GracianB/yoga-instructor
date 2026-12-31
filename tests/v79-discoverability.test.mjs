@@ -17,6 +17,7 @@ assert.ok(js.includes("new MutationObserver"));
 assert.ok(h.includes('meta name="twitter:description"'));
 assert.ok(sitemap.includes("<lastmod>2026-12-31</lastmod>"));
 assert.ok(sitemap.includes("https://gracianb.github.io/yoga-instructor/cv.html"));
+assert.ok(sitemap.includes("https://gracianb.github.io/yoga-instructor/anatomy-lab.html"));
 assert.ok(read("robots.txt").includes("Sitemap:"));
 assert.ok(!js.includes("fetch("));
 });

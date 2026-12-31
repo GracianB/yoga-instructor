@@ -1,5 +1,7 @@
 # Yoga Instructor V100 · Edición definitiva · Candidato de lanzamiento
 
+> **Documento histórico** (V100 (candidato, oct 2026)): se conserva como registro; el estado vigente está en README y en main.
+
 Este documento describe criterios de aceptación. **La existencia de la PR V100 no equivale a publicación.**
 
 ## Producto bajo revisión

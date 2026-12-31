@@ -1,5 +1,7 @@
 # Yoga V5 — closure contract
 
+> **Documento histórico** (V5 (oct 2026)): se conserva como registro; el estado vigente está en README y en main.
+
 Base audited: `2927a24ff82329338c28f99975e849b66de837bd` (2026-10-07).
 
 ## Scope and evidence

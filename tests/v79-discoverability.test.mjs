@@ -15,7 +15,8 @@ for(const selector of ["description","og:title","og:description","og:locale","tw
 assert.ok(js.includes("Object.values(content.faq).map"));
 assert.ok(js.includes("new MutationObserver"));
 assert.ok(h.includes('meta name="twitter:description"'));
-assert.ok(sitemap.includes("<lastmod>2026-10-11</lastmod>"));
+assert.ok(sitemap.includes("<lastmod>2026-12-31</lastmod>"));
+assert.ok(sitemap.includes("https://gracianb.github.io/yoga-instructor/cv.html"));
 assert.ok(read("robots.txt").includes("Sitemap:"));
 assert.ok(!js.includes("fetch("));
 });

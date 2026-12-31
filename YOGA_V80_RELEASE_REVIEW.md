@@ -1,5 +1,7 @@
 # Yoga Instructor · V80 · Portfolio phase-one release candidate
 
+> **Documento histórico** (V80 (oct 2026)): se conserva como registro; el estado vigente está en README y en main.
+
 ## Scope
 
 V77–V80 complete a professional reading journey while preserving the interactive studio, three guardians, Asana Book and original practice engine.

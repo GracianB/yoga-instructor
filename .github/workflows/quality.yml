@@ -59,7 +59,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${ runner.os }-playwright-${ hashFiles('package-lock.json') }-${{ matrix.browser }}
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}-${{ matrix.browser }}
       - name: Install only this browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Start virtual audio output

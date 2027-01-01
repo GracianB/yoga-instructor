@@ -55,6 +55,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${ runner.os }-playwright-${ hashFiles('package-lock.json') }-${{ matrix.browser }}
       - name: Install only this browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Start virtual audio output
@@ -84,6 +89,7 @@ jobs:
   gate:
     name: Yoga Quality Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: [quality, browser]
     if: always()
     steps:
